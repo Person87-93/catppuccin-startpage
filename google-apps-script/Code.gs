@@ -120,7 +120,7 @@ function getDigest_() {
     }))
     .filter(item => item.title && (!Date.parse(item.startAt) || Date.parse(item.startAt) >= now))
     .sort((a, b) => (Date.parse(a.startAt) || 0) - (Date.parse(b.startAt) || 0))
-    .slice(0, 8);
+    .slice(0, 100);
 
   const projects = readDigestRows_(spreadsheet, "Projects", PROJECT_HEADERS.length, 100)
     .map(row => ({
