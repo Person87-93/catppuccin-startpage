@@ -6,10 +6,10 @@ class DailyDigest extends Component {
     return [
       ":host { position:fixed; z-index:99999; top:18px; right:18px; color:" + CONFIG.palette.text + "; font-family:Roboto,sans-serif; }",
       "button { font:inherit; cursor:pointer; color:inherit; }",
-      ".toggle { display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:999px; background:" + CONFIG.palette.base + "e8; box-shadow:0 5px 18px #0003; backdrop-filter:blur(14px); }",
+      ".toggle { position:fixed; top:18px; right:150px; display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:999px; background:" + CONFIG.palette.base + "e8; box-shadow:0 5px 18px #0003; backdrop-filter:blur(14px); }",
       ".toggle i { color:" + CONFIG.palette.blue + "; font-size:16px; }",
-      ".calendar-toggle { position:fixed; top:18px; right:164px; display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:999px; background:" + CONFIG.palette.base + "e8; box-shadow:0 5px 18px #0003; backdrop-filter:blur(14px); }",
-      ".assignments-widget { position:fixed; left:18px; bottom:18px; width:min(350px,calc(100vw - 36px)); max-height:38vh; overflow:auto; padding:13px 15px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f2; box-shadow:0 12px 34px #0007; backdrop-filter:blur(16px); }",
+      ".calendar-toggle { position:fixed; top:18px; right:18px; display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:999px; background:" + CONFIG.palette.base + "e8; box-shadow:0 5px 18px #0003; backdrop-filter:blur(14px); }",
+      ".assignments-widget { position:fixed; left:18px; top:18px; width:min(350px,calc(100vw - 36px)); max-height:38vh; overflow:auto; padding:13px 15px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f2; box-shadow:0 12px 34px #0007; backdrop-filter:blur(16px); }",
       ".assignments-widget[hidden], .calendar-panel[hidden] { display:none; }",
       ".assignments-widget h3 { margin:0 0 7px; color:" + CONFIG.palette.text + "; font-size:13px; letter-spacing:0; text-transform:none; }",
       ".assignments-widget .entry { padding:7px 0; }",
@@ -30,7 +30,7 @@ class DailyDigest extends Component {
       ".entry a { color:" + CONFIG.palette.blue + "; text-decoration:none; } .entry p { color:" + CONFIG.palette.subtext1 + "; font-size:11px; }",
       ".empty { color:" + CONFIG.palette.subtext0 + "; font-size:12px; }",
       ".actions button { border:0; border-radius:6px; padding:6px 9px; background:" + CONFIG.palette.surface0 + "; }",
-      "@media (max-width:520px) { :host { top:10px; right:10px; } .panel { max-height:72vh; } }"
+      "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:130px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .panel { max-height:72vh; } }"
     ].join("\n");
   }
   template() {
