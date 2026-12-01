@@ -154,9 +154,13 @@ class DailyDigest extends Component {
   }
   formatEventDate(value) {
     if (!value) return "date not provided";
+    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+      const [year, month, day] = value.split("-").map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString([], { dateStyle: "medium" });
+    }
     const parsed = new Date(value);
     if (Number.isNaN(parsed.getTime())) return String(value);
-    return parsed.toLocaleString([], { dateStyle: "medium", timeStyle: value.length > 10 ? "short" : undefined });
+    return parsed.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   }
   renderAssignments(items) {
     if (!this.assignments) return;
@@ -164,7 +168,8 @@ class DailyDigest extends Component {
     const now = Date.now();
     const tasks = items.filter(item => {
       const due = item.dueAt ? new Date(item.dueAt).getTime() : NaN;
-      return item.status !== "cancelled" && (!Number.isFinite(due) || due >= now - 7 * 86400000);
+      const source = String(item.source || "").toLowerCase();
+      return source.includes("schoology") && item.status !== "cancelled" && (!Number.isFinite(due) || due >= now - 7 * 86400000);
     }).sort((a, b) => {
       const da = a.dueAt ? new Date(a.dueAt).getTime() : Infinity;
       const db = b.dueAt ? new Date(b.dueAt).getTime() : Infinity;
