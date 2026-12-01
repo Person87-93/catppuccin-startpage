@@ -34,7 +34,7 @@ class DailyDigest extends Component {
       ".actions button { border:0; border-radius:6px; padding:6px 9px; background:" + CONFIG.palette.surface0 + "; }",
       "@media (max-width:900px) { .calendar-panel { top:62px; right:10px; width:min(620px,calc(100vw - 20px)); max-height:38vh; } .panel { top:calc(62px + 38vh + 12px); right:10px; width:min(370px,calc(100vw - 20px)); max-height:calc(62vh - 90px); } }",
       "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:150px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .calendar-panel { top:58px; right:10px; max-height:38vh; } .panel { top:calc(58px + 38vh + 10px); right:10px; max-height:calc(62vh - 90px); } }"
-    ].join("\\n");
+    ].join("\n");
   }
   template() {
     return '<button class="toggle" type="button" aria-expanded="false"><i class="ti ti-sparkles"></i><span>daily digest</span><span class="status" data-status>offline</span></button>' +
@@ -190,7 +190,7 @@ class DailyDigest extends Component {
   }
   formatEventDate(value) {
     if (!value) return "date not provided";
-    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
       const [year, month, day] = value.split("-").map(Number);
       return new Date(year, month - 1, day).toLocaleDateString([], { dateStyle: "medium" });
     }
@@ -224,7 +224,7 @@ class DailyDigest extends Component {
     tasks.forEach(item => {
       const row = document.createElement("div");
       row.className = "entry";
-      const title = item.url && /^https?:\\/\\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
+      const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
       if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled assignment";
       const detail = document.createElement("p");
@@ -239,7 +239,7 @@ class DailyDigest extends Component {
   eventDateKey(value) {
     if (!value) return "";
     const raw = String(value);
-    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) return raw;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
     const date = new Date(raw);
     return Number.isNaN(date.getTime()) ? "" : this.dateKey(date);
   }
@@ -280,7 +280,7 @@ class DailyDigest extends Component {
     if (!events.length) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "nothing scheduled for this day."; selected.append(empty); }
     events.forEach(item => {
       const row = document.createElement("div"); row.className = "entry";
-      const title = item.url && /^https?:\\/\\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
+      const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
       if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled event";
       const detail = document.createElement("p");
