@@ -6,14 +6,14 @@ class DailyDigest extends Component {
     return [
       ":host { position:fixed; z-index:99999; top:18px; right:18px; color:" + CONFIG.palette.text + "; font-family:Roboto,sans-serif; }",
       "button { font:inherit; cursor:pointer; color:inherit; }",
-      ".toggle { position:fixed; top:18px; right:150px; display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:999px; background:" + CONFIG.palette.base + "e8; box-shadow:0 5px 18px #0003; backdrop-filter:blur(14px); }",
+      ".toggle { position:fixed; top:18px; right:190px; display:inline-flex; align-items:center; gap:8px; padding:9px 13px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:999px; background:" + CONFIG.palette.base + "e8; box-shadow:0 5px 18px #0003; backdrop-filter:blur(14px); }",
       ".toggle i { color:" + CONFIG.palette.blue + "; font-size:16px; }",
-      ".calendar-toggle { position:fixed; top:18px; right:18px; display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:999px; background:" + CONFIG.palette.base + "e8; box-shadow:0 5px 18px #0003; backdrop-filter:blur(14px); }",
+      ".calendar-toggle { position:fixed; top:18px; right:8px; display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:999px; background:" + CONFIG.palette.base + "e8; box-shadow:0 5px 18px #0003; backdrop-filter:blur(14px); }",
       ".assignments-widget { position:fixed; left:18px; top:18px; width:min(350px,calc(100vw - 36px)); max-height:38vh; overflow:auto; padding:13px 15px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f2; box-shadow:0 12px 34px #0007; backdrop-filter:blur(16px); }",
       ".assignments-widget[hidden], .calendar-panel[hidden] { display:none; }",
       ".assignments-widget h3 { margin:0 0 7px; color:" + CONFIG.palette.text + "; font-size:13px; letter-spacing:0; text-transform:none; }",
       ".assignments-widget .entry { padding:7px 0; }",
-      ".calendar-panel { position:fixed; top:62px; right:18px; width:min(460px,calc(100vw - 28px)); max-height:75vh; overflow:auto; padding:16px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f5; box-shadow:0 18px 48px #0008; backdrop-filter:blur(18px); }",
+      ".calendar-panel { position:fixed; top:62px; right:8px; width:min(620px,calc(100vw - 28px)); max-height:75vh; overflow:auto; padding:16px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f5; box-shadow:0 18px 48px #0008; backdrop-filter:blur(18px); }",
       ".calendar-panel[hidden] { display:none; }",
       ".calendar-panel .entry { padding:9px 0; }",
       ".calendar-panel .entry strong, .calendar-panel .entry a { font-size:13px; }",
@@ -37,7 +37,7 @@ class DailyDigest extends Component {
     return '<button class="toggle" type="button" aria-expanded="false"><i class="ti ti-sparkles"></i><span>daily digest</span><span class="status" data-status>offline</span></button>' +
       '<button class="calendar-toggle" type="button" aria-expanded="false"><i class="ti ti-calendar-month"></i><span>calendar</span></button>' +
       '<section class="assignments-widget" data-assignments aria-label="Upcoming assignments"><h3>upcoming assignments</h3><p class="empty">loading assignments...</p></section>' +
-      '<section class="calendar-panel" hidden role="dialog" aria-label="Calendar"><div class="heading"><div><h2>your calendar</h2><div class="date">upcoming events and schoology deadlines</div></div><div class="actions"><button type="button" data-calendar-close>×</button></div></div><div data-calendar-body><p class="empty">loading calendar...</p></div></section>' +
+      '<section class="calendar-panel" hidden role="dialog" aria-label="Calendar"><div class="heading"><div><h2>calendar</h2><div class="date">your month at a glance</div></div><div class="actions"><button type="button" data-calendar-close>×</button></div></div><div data-calendar-body><p class="empty">loading calendar...</p></div></section>' +
       '<section class="panel" hidden role="dialog" aria-label="Daily digest">' +
       '<div class="heading"><div><h2>your daily digest</h2><div class="date" data-date>waiting for data</div></div>' +
       '<div class="actions"><button type="button" data-refresh>refresh</button><button type="button" data-close aria-label="Close">×</button></div></div>' +
@@ -52,6 +52,9 @@ class DailyDigest extends Component {
       this.assignments = this.shadow.querySelector("[data-assignments]");
       this.calendarPanel = this.shadow.querySelector(".calendar-panel");
       this.calendarBody = this.shadow.querySelector("[data-calendar-body]");
+      this.calendarEvents = [];
+      this.calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      this.selectedCalendarDate = this.dateKey(new Date());
       this.calendarToggle = this.shadow.querySelector(".calendar-toggle");
       this.toggle.addEventListener("click", () => {
         const open = this.panel.hidden;
@@ -70,6 +73,19 @@ class DailyDigest extends Component {
         this.calendarPanel.hidden = !open;
         this.calendarToggle.setAttribute("aria-expanded", String(open));
         if (open) this.load();
+      });
+      this.calendarBody.addEventListener("click", event => {
+        const action = event.target.closest("[data-calendar-action]");
+        if (action) {
+          const type = action.dataset.calendarAction;
+          if (type === "prev") this.calendarMonth = new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth() - 1, 1);
+          if (type === "next") this.calendarMonth = new Date(this.calendarMonth.getFullYear(), this.calendarMonth.getMonth() + 1, 1);
+          if (type === "today") { const now = new Date(); this.calendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); this.selectedCalendarDate = this.dateKey(now); }
+          this.drawCalendar();
+          return;
+        }
+        const day = event.target.closest("[data-date-key]");
+        if (day) { this.selectedCalendarDate = day.dataset.dateKey; this.drawCalendar(); }
       });
       this.shadow.querySelector("[data-calendar-close]").addEventListener("click", () => {
         this.calendarPanel.hidden = true;
@@ -197,32 +213,61 @@ class DailyDigest extends Component {
       this.assignments.append(row);
     });
   }
+  dateKey(date) {
+    return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+  }
+  eventDateKey(value) {
+    if (!value) return "";
+    const raw = String(value);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    const date = new Date(raw);
+    return Number.isNaN(date.getTime()) ? "" : this.dateKey(date);
+  }
   renderCalendar(items) {
+    this.calendarEvents = items.filter(item => item.status !== "cancelled" && !String(item.source || "").toLowerCase().includes("cancelled"));
+    this.drawCalendar();
+  }
+  drawCalendar() {
     if (!this.calendarBody) return;
     this.calendarBody.replaceChildren();
-    const events = items.filter(item => item.status !== "cancelled" && !String(item.source || "").toLowerCase().includes("cancelled")).sort((a, b) => {
-      const da = a.startAt ? new Date(a.startAt).getTime() : Infinity;
-      const db = b.startAt ? new Date(b.startAt).getTime() : Infinity;
-      return da - db;
-    });
-    if (!events.length) {
-      const empty = document.createElement("p");
-      empty.className = "empty";
-      empty.textContent = "no upcoming calendar events found.";
-      this.calendarBody.append(empty);
-      return;
+    const year = this.calendarMonth.getFullYear(), month = this.calendarMonth.getMonth();
+    const header = document.createElement("div"); header.className = "month-header";
+    const prev = document.createElement("button"); prev.type = "button"; prev.dataset.calendarAction = "prev"; prev.textContent = "‹";
+    const title = document.createElement("strong"); title.textContent = this.calendarMonth.toLocaleDateString([], { month: "long", year: "numeric" });
+    const today = document.createElement("button"); today.type = "button"; today.dataset.calendarAction = "today"; today.textContent = "today";
+    const next = document.createElement("button"); next.type = "button"; next.dataset.calendarAction = "next"; next.textContent = "›";
+    const actions = document.createElement("div"); actions.className = "actions"; actions.append(today, next); header.append(prev, title, actions); this.calendarBody.append(header);
+    const grid = document.createElement("div"); grid.className = "month-grid";
+    ["sun","mon","tue","wed","thu","fri","sat"].forEach(day => { const label = document.createElement("div"); label.className = "weekday"; label.textContent = day; grid.append(label); });
+    const first = new Date(year, month, 1), start = new Date(year, month, 1 - first.getDay()), todayKey = this.dateKey(new Date());
+    for (let i = 0; i < 42; i++) {
+      const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), key = this.dateKey(date);
+      const events = this.calendarEvents.filter(item => this.eventDateKey(item.startAt) === key);
+      const cell = document.createElement("button"); cell.type = "button"; cell.className = "day-cell"; cell.dataset.dateKey = key;
+      if (date.getMonth() !== month) cell.classList.add("outside");
+      if (key === todayKey) cell.classList.add("today");
+      if (key === this.selectedCalendarDate) cell.classList.add("selected");
+      const number = document.createElement("span"); number.className = "day-number"; number.textContent = String(date.getDate()); cell.append(number);
+      events.slice(0, 2).forEach(item => { const label = document.createElement("span"); label.className = "day-event"; label.textContent = item.title || "event"; cell.append(label); });
+      if (events.length > 2) { const more = document.createElement("span"); more.className = "day-event"; more.textContent = "+" + (events.length - 2) + " more"; cell.append(more); }
+      grid.append(cell);
     }
+    this.calendarBody.append(grid);
+    const selected = document.createElement("section"); selected.className = "selected-day";
+    const date = new Date(this.selectedCalendarDate + "T12:00:00"), heading = document.createElement("h3");
+    heading.textContent = date.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }); selected.append(heading);
+    const events = this.calendarEvents.filter(item => this.eventDateKey(item.startAt) === this.selectedCalendarDate);
+    if (!events.length) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "nothing scheduled for this day."; selected.append(empty); }
     events.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "entry";
+      const row = document.createElement("div"); row.className = "entry";
       const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
       if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled event";
       const detail = document.createElement("p");
-      detail.textContent = [this.formatEventDate(item.startAt), item.endAt ? "until " + this.formatEventDate(item.endAt) : "", item.location, item.source].filter(Boolean).join(" · ");
-      row.append(title, detail);
-      this.calendarBody.append(row);
+      detail.textContent = [item.startAt ? new Date(item.startAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "", item.endAt ? "until " + new Date(item.endAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "", item.location, item.source].filter(Boolean).join(" · ");
+      row.append(title, detail); selected.append(row);
     });
+    this.calendarBody.append(selected);
   }
   addBlock(label, value, className) {
     const heading = document.createElement("h3"); heading.textContent = label;
