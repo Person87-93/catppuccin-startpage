@@ -18,6 +18,8 @@ class DailyDigest extends Component {
       ".calendar-panel .entry { padding:9px 0; }",
       ".calendar-panel .entry strong, .calendar-panel .entry a { font-size:13px; }",
       ".calendar-panel .entry p { font-size:11px; }",
+      ".month-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:16px 0 12px; } .month-header strong { font-size:18px; } .month-header button { border:1px solid " + CONFIG.palette.surface1 + "; border-radius:7px; padding:6px 10px; background:" + CONFIG.palette.surface0 + "; }",
+      ".month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; } .weekday { text-align:center; color:" + CONFIG.palette.subtext0 + "; font-size:10px; padding:5px 0; text-transform:uppercase; } .day-cell { min-height:72px; min-width:0; padding:6px; text-align:left; border:1px solid " + CONFIG.palette.surface0 + "; border-radius:7px; background:" + CONFIG.palette.mantle + "; overflow:hidden; } .day-cell.outside { opacity:.42; } .day-cell.today { border-color:" + CONFIG.palette.blue + "; } .day-cell.selected { outline:2px solid " + CONFIG.palette.lavender + "; } .day-number { display:block; font-size:12px; font-weight:700; margin-bottom:4px; } .day-event { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:" + CONFIG.palette.blue + "; font-size:9px; line-height:1.4; } .selected-day { margin-top:14px; padding-top:10px; border-top:1px solid " + CONFIG.palette.surface0 + "; } .selected-day h3 { margin-top:0; } .selected-day .entry { padding:7px 0; }",
       ".panel { position:absolute; top:46px; right:0; width:min(370px,calc(100vw - 28px)); max-height:min(78vh,680px); overflow:auto; padding:16px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f5; box-shadow:0 18px 48px #0008; backdrop-filter:blur(18px); }",
       ".panel[hidden] { display:none; }",
       ".heading,.actions { display:flex; align-items:center; justify-content:space-between; gap:10px; }",
@@ -30,7 +32,7 @@ class DailyDigest extends Component {
       ".entry a { color:" + CONFIG.palette.blue + "; text-decoration:none; } .entry p { color:" + CONFIG.palette.subtext1 + "; font-size:11px; }",
       ".empty { color:" + CONFIG.palette.subtext0 + "; font-size:12px; }",
       ".actions button { border:0; border-radius:6px; padding:6px 9px; background:" + CONFIG.palette.surface0 + "; }",
-      "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:130px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .panel { max-height:72vh; } }"
+      "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:150px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .panel { max-height:72vh; } }"
     ].join("\n");
   }
   template() {
