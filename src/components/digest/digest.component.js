@@ -200,7 +200,7 @@ class DailyDigest extends Component {
   renderCalendar(items) {
     if (!this.calendarBody) return;
     this.calendarBody.replaceChildren();
-    const events = items.filter(item => item.status !== "cancelled").sort((a, b) => {
+    const events = items.filter(item => item.status !== "cancelled" && !String(item.source || "").toLowerCase().includes("cancelled")).sort((a, b) => {
       const da = a.startAt ? new Date(a.startAt).getTime() : Infinity;
       const db = b.startAt ? new Date(b.startAt).getTime() : Infinity;
       return da - db;
