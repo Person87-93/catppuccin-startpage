@@ -20,7 +20,7 @@ class DailyDigest extends Component {
       ".calendar-panel .entry p { font-size:11px; }",
       ".month-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:16px 0 12px; } .month-header strong { font-size:18px; } .month-header button { border:1px solid " + CONFIG.palette.surface1 + "; border-radius:7px; padding:6px 10px; background:" + CONFIG.palette.surface0 + "; }",
       ".month-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; } .weekday { text-align:center; color:" + CONFIG.palette.subtext0 + "; font-size:10px; padding:5px 0; text-transform:uppercase; } .day-cell { min-height:72px; min-width:0; padding:6px; text-align:left; border:1px solid " + CONFIG.palette.surface0 + "; border-radius:7px; background:" + CONFIG.palette.mantle + "; overflow:hidden; } .day-cell.outside { opacity:.42; } .day-cell.today { border-color:" + CONFIG.palette.blue + "; } .day-cell.selected { outline:2px solid " + CONFIG.palette.lavender + "; } .day-number { display:block; font-size:12px; font-weight:700; margin-bottom:4px; } .day-event { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:" + CONFIG.palette.blue + "; font-size:9px; line-height:1.4; } .selected-day { margin-top:14px; padding-top:10px; border-top:1px solid " + CONFIG.palette.surface0 + "; } .selected-day h3 { margin-top:0; } .selected-day .entry { padding:7px 0; }",
-      ".panel { position:absolute; top:46px; right:0; width:min(370px,calc(100vw - 28px)); max-height:min(78vh,680px); overflow:auto; padding:16px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f5; box-shadow:0 18px 48px #0008; backdrop-filter:blur(18px); }",
+      ".panel { position:fixed; top:62px; right:calc(min(620px,100vw - 28px) + 26px); width:min(370px,calc(100vw - 28px)); max-height:min(78vh,680px); overflow:auto; padding:16px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f5; box-shadow:0 18px 48px #0008; backdrop-filter:blur(18px); }",
       ".panel[hidden] { display:none; }",
       ".heading,.actions { display:flex; align-items:center; justify-content:space-between; gap:10px; }",
       "h2 { margin:0; font-size:17px; } h3 { margin:16px 0 7px; color:" + CONFIG.palette.subtext1 + "; font-size:11px; letter-spacing:.1em; text-transform:uppercase; }",
@@ -32,8 +32,9 @@ class DailyDigest extends Component {
       ".entry a { color:" + CONFIG.palette.blue + "; text-decoration:none; } .entry p { color:" + CONFIG.palette.subtext1 + "; font-size:11px; }",
       ".empty { color:" + CONFIG.palette.subtext0 + "; font-size:12px; }",
       ".actions button { border:0; border-radius:6px; padding:6px 9px; background:" + CONFIG.palette.surface0 + "; }",
-      "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:150px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .panel { max-height:72vh; } }"
-    ].join("\n");
+      "@media (max-width:900px) { .calendar-panel { top:62px; right:10px; width:min(620px,calc(100vw - 20px)); max-height:38vh; } .panel { top:calc(62px + 38vh + 12px); right:10px; width:min(370px,calc(100vw - 20px)); max-height:calc(62vh - 90px); } }",
+      "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:150px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .calendar-panel { top:58px; right:10px; max-height:38vh; } .panel { top:calc(58px + 38vh + 10px); right:10px; max-height:calc(62vh - 90px); } }"
+    ].join("\\n");
   }
   template() {
     return '<button class="toggle" type="button" aria-expanded="false"><i class="ti ti-sparkles"></i><span>daily digest</span><span class="status" data-status>offline</span></button>' +
@@ -223,7 +224,7 @@ class DailyDigest extends Component {
     tasks.forEach(item => {
       const row = document.createElement("div");
       row.className = "entry";
-      const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
+      const title = item.url && /^https?:\\/\\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
       if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled assignment";
       const detail = document.createElement("p");
@@ -238,7 +239,7 @@ class DailyDigest extends Component {
   eventDateKey(value) {
     if (!value) return "";
     const raw = String(value);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)) return raw;
     const date = new Date(raw);
     return Number.isNaN(date.getTime()) ? "" : this.dateKey(date);
   }
@@ -279,7 +280,7 @@ class DailyDigest extends Component {
     if (!events.length) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "nothing scheduled for this day."; selected.append(empty); }
     events.forEach(item => {
       const row = document.createElement("div"); row.className = "entry";
-      const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
+      const title = item.url && /^https?:\\/\\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
       if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled event";
       const detail = document.createElement("p");
