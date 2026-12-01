@@ -136,13 +136,11 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 chrome.runtime.onStartup.addListener(() => {
   updateAlarmSetup().catch(recordDiagnosticError);
-  syncRemoteFrequency().catch(recordDiagnosticError);
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.browserFeatureSettings) {
     updateAlarmSetup().catch(recordDiagnosticError);
-    syncRemoteFrequency().catch(recordDiagnosticError);
-  }
+    }
 });
 chrome.alarms.onAlarm.addListener(alarm => {
   if (alarm.name !== UPDATE_REFRESH_ALARM) return;
