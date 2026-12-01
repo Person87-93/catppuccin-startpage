@@ -110,7 +110,7 @@ class DailyDigest extends Component {
     this.addList("tasks", data.tasks || [], item => item.title, item => [item.dueAt, item.priority, item.status].filter(Boolean).join(" · "));
     this.addList("upcoming", data.calendar || [], item => item.title, item => [item.startAt, item.location].filter(Boolean).join(" · "));
     this.addList("project updates", data.projects || [], item => item.project, item => item.update, item => item.url);
-    this.addList("news", data.news || [], item => item.title, item => [item.source, item.summary].filter(Boolean).join(" · "), item => item.url);
+    this.addList("updates", data.updates || data.news || [], item => item.title, item => [item.category, item.source, item.summary].filter(Boolean).join(" · "), item => item.url);
     if (!this.body.children.length) {
       const empty = document.createElement("p");
       empty.className = "empty";
