@@ -40,8 +40,18 @@ function doGet(event) {
     authorize_(parameters.key);
     const action = String(parameters.action || "feed");
 
-    if (action === "feed" || action === "status") return json_(getFeed_());
+    if (action === "feed" || action === "status" || action === "updates") return json_(getFeed_());
     if (action === "digest") return json_(getDigest_());
+    if (action === "health") {
+      const spreadsheet = getSpreadsheet_();
+      return json_({
+        ok: true,
+        service: "Catppuccin Startpage Update Center",
+        mode: "read-only",
+        spreadsheet: spreadsheet.getName(),
+        checkedAt: new Date().toISOString()
+      });
+    }
     if (action === "sources") {
       return json_({ ok: true, sources: readSources_(), lastRun: getLastDataUpdate_() });
     }
@@ -139,6 +149,7 @@ function getDigest_() {
     tasks: tasks.slice(0, 8),
     calendar,
     projects,
+    updates: (feed.updates || []).slice(0, 100),
     news: (feed.updates || []).slice(0, 6),
     servedAt: new Date().toISOString()
   };
