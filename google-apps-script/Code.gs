@@ -209,3 +209,19 @@ function json_(value) {
   return ContentService.createTextOutput(JSON.stringify(value))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
+/**
+ * Owner-only helper: run this manually from the Apps Script editor to retrieve
+ * the existing API key for entry in the browser extension's Update settings.
+ * This is intentionally not exposed through doGet or any public endpoint.
+ */
+function showUpdateCenterApiKey() {
+  const key = PropertiesService.getScriptProperties().getProperty(UPDATE_API_KEY);
+  if (!key) {
+    Logger.log("UPDATE_CENTER_API_KEY is not set in Script Properties.");
+    throw new Error("Missing UPDATE_CENTER_API_KEY script property.");
+  }
+
+  Logger.log("Update Center API key: " + key);
+  return key;
+}
