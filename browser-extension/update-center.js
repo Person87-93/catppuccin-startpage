@@ -25,29 +25,35 @@ function validUpdateEndpoint(value) {
   }
 }
 
-async function updateApiRequest(action, payload = null) {
+async function updateApiRequest(action) {
   const settings = await readUpdateSettings();
   if (!validUpdateEndpoint(settings.url)) {
     throw new Error("Add a deployed Google Apps Script /exec URL in Update settings first.");
   }
   if (!settings.key) throw new Error("Add your Apps Script API key in Update settings first.");
 
-  let response;
-  if (payload) {
-    response = await fetch(settings.url, {
-      method: "POST",
-      redirect: "follow",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...payload, action, key: settings.key }),
-    });
-  } else {
-    const url = new URL(settings.url);
-    url.searchParams.set("action", action);
-    url.searchParams.set("key", settings.key);
-    response = await fetch(url.toString(), { method: "GET", redirect: "follow" });
+  const url = new URL(settings.url);
+  url.searchParams.set("action", action);
+  url.searchParams.set("key", settings.key);
+
+  const response = await fetch(url.toString(), { method: "GET", redirect: "follow" });
+  const contentType = response.headers.get("content-type") || "";
+  const body = await response.text();
+
+  if (!response.ok) {
+    throw new Error("Apps Script returned HTTP " + response.status + ". Check the web-app deployment and access settings.");
   }
-  if (!response.ok) throw new Error("Apps Script returned HTTP " + response.status + ".");
-  const data = await response.json();
+
+  let data;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    if (/^\\s*</.test(body) || contentType.includes("text/html")) {
+      throw new Error("Apps Script returned an HTML page instead of JSON. Update the /exec deployment to the latest version, set Execute as Me and access to Anyone, then verify the saved deployment URL.");
+    }
+    throw new Error("Apps Script returned an invalid JSON response. Check the deployment and API response.");
+  }
+
   if (!data?.ok) throw new Error(data?.error || "The update service returned an error.");
   return data;
 }
@@ -127,18 +133,11 @@ async function updateAlarmSetup() {
 
 chrome.runtime.onInstalled.addListener(() => {
   updateAlarmSetup().catch(recordDiagnosticError);
-  syncRemoteFrequency().catch(recordDiagnosticError);
 });
 chrome.runtime.onStartup.addListener(() => {
   updateAlarmSetup().catch(recordDiagnosticError);
   syncRemoteFrequency().catch(recordDiagnosticError);
 });
-async function syncRemoteFrequency() {
-  const settings = await readUpdateSettings();
-  if (!validUpdateEndpoint(settings.url) || !settings.key) return;
-  await updateApiRequest("set-frequency", { frequency: settings.frequency });
-}
-
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && changes.browserFeatureSettings) {
     updateAlarmSetup().catch(recordDiagnosticError);
@@ -166,22 +165,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case "browser-updates-feed-get":
       case "browser-updates-refresh":
         return await getUpdateFeed();
-      case "browser-updates-collect-now": {
-        await updateApiRequest("collect-now", {});
+      case "browser-updates-collect-now":
+        // Manual refresh only reads the latest rows already written to Sheets.
         return await refreshUpdateFeed(false);
-      }
-      case "browser-updates-source-add": {
-        const result = await updateApiRequest("source-add", { source: message.source || {} });
-        return { ok: true, sources: result.sources || [] };
-      }
-      case "browser-updates-source-toggle": {
-        const result = await updateApiRequest("source-toggle", { id: message.id, enabled: message.enabled === true });
-        return { ok: true, sources: result.sources || [] };
-      }
-      case "browser-updates-source-remove": {
-        const result = await updateApiRequest("source-remove", { id: message.id });
-        return { ok: true, sources: result.sources || [] };
-      }
+      case "browser-updates-source-add":
+      case "browser-updates-source-toggle":
+      case "browser-updates-source-remove":
+        return { ok: false, error: "Sources are managed in the spreadsheet workflow. The browser API is read-only." };
       default:
         return { ok: false, error: "Unknown update-center action." };
     }
@@ -205,7 +195,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!trusted) return false;
   (async () => {
     if (message.type === "startpage-digest-refresh") {
-      await updateApiRequest("collect-now", {});
+      // Refresh the local cache from existing spreadsheet data. No collection or writes.
       await refreshUpdateFeed(false);
     }
     return await updateApiRequest("digest");
