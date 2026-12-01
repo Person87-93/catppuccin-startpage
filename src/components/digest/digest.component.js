@@ -91,11 +91,13 @@ class DailyDigest extends Component {
       });
       this.outsidePointerHandler = event => {
         const path = event.composedPath ? event.composedPath() : [];
-        if (!path.includes(this.panel) && !path.includes(this.toggle)) {
+        const insideDigest = path.includes(this.panel) || path.includes(this.toggle);
+        const insideCalendar = path.includes(this.calendarPanel) || path.includes(this.calendarToggle);
+        // Treat both overlays as one outside-click region so either can stay open
+        // while the user interacts with the other.
+        if (!insideDigest && !insideCalendar) {
           this.panel.hidden = true;
           this.toggle.setAttribute("aria-expanded", "false");
-        }
-        if (!path.includes(this.calendarPanel) && !path.includes(this.calendarToggle)) {
           this.calendarPanel.hidden = true;
           this.calendarToggle.setAttribute("aria-expanded", "false");
         }
