@@ -102,11 +102,24 @@ async function getUpdateFeed() {
   return refreshUpdateFeed(false);
 }
 
+function nextDailyRefreshTime() {
+  const now = new Date();
+  const next = new Date(now);
+  next.setHours(23, 0, 0, 0);
+  if (next.getTime() <= now.getTime()) next.setDate(next.getDate() + 1);
+  return next.getTime();
+}
+
 async function updateAlarmSetup() {
   const settings = await readUpdateSettings();
   if (validUpdateEndpoint(settings.url) && settings.key) {
-    const intervals = { "6h": 360, "12h": 720, daily: 1440, weekly: 10080 };
-    await chrome.alarms.create(UPDATE_REFRESH_ALARM, { periodInMinutes: intervals[settings.frequency] || 360 });
+    if (settings.frequency === "daily") {
+      // Schedule once for 11 PM local time, then calculate the next local 11 PM after each run.
+      await chrome.alarms.create(UPDATE_REFRESH_ALARM, { when: nextDailyRefreshTime() });
+    } else {
+      const intervals = { "6h": 360, "12h": 720, weekly: 10080 };
+      await chrome.alarms.create(UPDATE_REFRESH_ALARM, { periodInMinutes: intervals[settings.frequency] || 360 });
+    }
   } else {
     await chrome.alarms.clear(UPDATE_REFRESH_ALARM);
   }
@@ -133,7 +146,17 @@ chrome.storage.onChanged.addListener((changes, area) => {
   }
 });
 chrome.alarms.onAlarm.addListener(alarm => {
-  if (alarm.name === UPDATE_REFRESH_ALARM) refreshUpdateFeed(true).catch(recordDiagnosticError);
+  if (alarm.name !== UPDATE_REFRESH_ALARM) return;
+  (async () => {
+    try {
+      await refreshUpdateFeed(true);
+    } catch (error) {
+      recordDiagnosticError(error);
+    } finally {
+      const settings = await readUpdateSettings();
+      if (settings.frequency === "daily") await updateAlarmSetup();
+    }
+  })().catch(recordDiagnosticError);
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
