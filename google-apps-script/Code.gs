@@ -114,7 +114,7 @@ function configureCollectionTrigger_() {
     .forEach(trigger => ScriptApp.deleteTrigger(trigger));
   const builder = ScriptApp.newTrigger("collectUpdates").timeBased();
   if (frequency === "12h") builder.everyHours(12).create();
-  else if (frequency === "daily") builder.everyDays(1).atHour(6).create();
+  else if (frequency === "daily") builder.everyDays(1).atHour(23).create();
   else if (frequency === "weekly") builder.everyWeeks(1).onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(6).create();
   else builder.everyHours(6).create();
 }
