@@ -292,6 +292,11 @@ class Statusbar extends Component {
   handleWheelScroll(event) {
     if (!event) return;
 
+    // Scrolling inside the digest/calendar overlays should scroll their content,
+    // not trigger the background category-switch gesture.
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    if (path.some((node) => node && node.localName === "daily-digest")) return;
+
     const { wheelDelta } = event;
     if (getDeepActiveElement() !== document.body) return;
 
