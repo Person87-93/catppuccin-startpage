@@ -89,6 +89,18 @@ class DailyDigest extends Component {
         const day = event.target.closest("[data-date-key]");
         if (day) { this.selectedCalendarDate = day.dataset.dateKey; this.drawCalendar(); }
       });
+      this.outsidePointerHandler = event => {
+        const path = event.composedPath ? event.composedPath() : [];
+        if (!path.includes(this.panel) && !path.includes(this.toggle)) {
+          this.panel.hidden = true;
+          this.toggle.setAttribute("aria-expanded", "false");
+        }
+        if (!path.includes(this.calendarPanel) && !path.includes(this.calendarToggle)) {
+          this.calendarPanel.hidden = true;
+          this.calendarToggle.setAttribute("aria-expanded", "false");
+        }
+      };
+      document.addEventListener("pointerdown", this.outsidePointerHandler);
       this.shadow.querySelector("[data-calendar-close]").addEventListener("click", () => {
         this.calendarPanel.hidden = true;
         this.calendarToggle.setAttribute("aria-expanded", "false");
@@ -99,6 +111,9 @@ class DailyDigest extends Component {
       } catch {}
       this.load();
     });
+  }
+  disconnectedCallback() {
+    if (this.outsidePointerHandler) document.removeEventListener("pointerdown", this.outsidePointerHandler);
   }
   requestDigest(refresh = false) {
     return new Promise((resolve, reject) => {
