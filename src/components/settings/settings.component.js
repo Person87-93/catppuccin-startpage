@@ -70,6 +70,91 @@ class AppearanceSettings extends Component {
       .actions .done { background: linear-gradient(110deg, ${CONFIG.palette.mauve}, ${CONFIG.palette.blue}); color: ${CONFIG.palette.crust}; border: 0; }
       .website-status, .hiding-status { margin-top: 8px; }
       @media (max-width: 640px) { .panel { grid-template-columns: 1fr; padding: 17px; } .heading::after { display: none; } .settings-nav { grid-column: 1; grid-row: auto; flex-direction: row; overflow-x: auto; position: static; padding: 6px; } .category { flex: 1 0 112px; min-height: 48px; } .category small { display: none; } .settings-main { grid-column: 1; grid-row: auto; } .settings-page { grid-template-columns: 1fr; } .settings-page > .control { grid-column: 1; } .section-title, .widget-switches, .website-settings, .element-hiding, .actions, .panel > .help { grid-column: 1; } .widget-switches { grid-template-columns: 1fr 1fr; } .website-settings { grid-template-columns: 1fr; } }
+
+      /* A quieter settings surface with clearer navigation and controls. */
+      .settings-dialog { width: min(860px, calc(100vw - 28px)); }
+      .panel {
+          padding: 24px;
+          border: 1px solid ${CONFIG.palette.surface1};
+          border-radius: 12px;
+          background: ${CONFIG.palette.base};
+          box-shadow: 0 18px 48px rgb(0 0 0 / 34%);
+          backdrop-filter: none;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .heading { margin-bottom: 18px; padding-bottom: 14px; }
+      .heading h2 { color: ${CONFIG.palette.text}; font: 650 22px/1.25 system-ui, sans-serif; }
+      .heading::after { content: none; }
+      .settings-nav {
+          gap: 4px;
+          padding: 6px;
+          border: 1px solid ${CONFIG.palette.surface0};
+          border-radius: 9px;
+          background: ${CONFIG.palette.mantle};
+      }
+      .category { min-height: 48px; border-radius: 6px; }
+      .category span { font: 600 13px system-ui, sans-serif; }
+      .category.active {
+          color: ${CONFIG.palette.text};
+          border-color: ${CONFIG.palette.surface1};
+          background: ${CONFIG.palette.surface0};
+      }
+      .category.active span { color: ${CONFIG.palette.text}; }
+      .category.active i { color: ${CONFIG.palette.blue}; }
+      .settings-page { gap: 10px 12px; }
+      .page-heading {
+          color: ${CONFIG.palette.text};
+          font: 650 18px/1.3 system-ui, sans-serif;
+          letter-spacing: -.02em;
+      }
+      .page-heading span {
+          color: ${CONFIG.palette.subtext0};
+          font: 600 10px system-ui, sans-serif;
+          letter-spacing: .04em;
+      }
+      .section-title {
+          color: ${CONFIG.palette.subtext1};
+          font: 650 12px system-ui, sans-serif;
+          letter-spacing: .02em;
+          text-transform: none;
+      }
+      .section-title::before { content: none; }
+      .control {
+          padding: 13px;
+          border: 1px solid ${CONFIG.palette.surface0};
+          border-radius: 8px;
+          background: ${CONFIG.palette.mantle};
+          transition: border-color .15s ease, background .15s ease;
+      }
+      .control:hover { border-color: ${CONFIG.palette.surface1}; background: ${CONFIG.palette.mantle}; transform: none; }
+      .control label { font-weight: 600; }
+      .control input[type="range"] { accent-color: ${CONFIG.palette.blue}; }
+      .control input[type="range"]::-webkit-slider-runnable-track { background: ${CONFIG.palette.surface1}; }
+      .control output { color: ${CONFIG.palette.text}; }
+      .control select, .element-hiding textarea { border-radius: 6px; }
+      .widget-switches { gap: 7px; }
+      .widget-switches label {
+          min-height: 42px;
+          padding: 0 10px;
+          border: 1px solid ${CONFIG.palette.surface0};
+          border-radius: 7px;
+          background: ${CONFIG.palette.mantle};
+          font-weight: 500;
+      }
+      .widget-switches label:hover { border-color: ${CONFIG.palette.surface1}; background: ${CONFIG.palette.mantle}; }
+      .website-settings, .element-hiding {
+          border: 1px solid ${CONFIG.palette.surface0};
+          border-radius: 8px;
+          background: ${CONFIG.palette.mantle};
+      }
+      .actions { margin-top: 16px; padding-top: 13px; }
+      .actions button { border-radius: 6px; font-weight: 600; }
+      .actions .done { border: 1px solid ${CONFIG.palette.blue}; background: ${CONFIG.palette.blue}; color: ${CONFIG.palette.crust}; }
+      @media (max-width: 640px) {
+          .panel { padding: 16px; }
+          .settings-nav { gap: 4px; }
+      }
+
     `;
   }
 
