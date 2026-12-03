@@ -71,6 +71,22 @@ class Clock extends Component {
             align-items: center;
             height: 100%;
         }
+
+        .clock-time {
+            font: 550 12px/1.2 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            letter-spacing: 0;
+            font-variant-numeric: tabular-nums;
+        }
+        .clock-label {
+            font: 500 11px/1.2 system-ui, sans-serif;
+            letter-spacing: 0;
+            color: ${CONFIG.palette.subtext1};
+        }
+        .clock-icon {
+            color: ${CONFIG.palette.subtext1};
+            font-size: 13px;
+        }
+
     `;
   }
 
