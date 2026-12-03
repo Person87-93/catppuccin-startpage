@@ -8,18 +8,18 @@
 </head>
 <body>
   <header class="dashboard-header">
-    <div><div class="eyebrow">CATPPUCCIN / BROWSER TOOLS</div><h1>browser workspace</h1><p>keep your tabs, focus sessions, and browser status in one place.</p></div>
+    <div><div class="eyebrow">Browser tools</div><h1>Browser workspace</h1><p>keep your tabs, focus sessions, and browser status in one place.</p></div>
     <a class="subtle-link" href="command-palette.html">open command palette</a>
   </header>
   <main class="dashboard-grid">
     <section class="tool-card workspace-card">
-      <div class="card-heading"><div><span class="eyebrow">01 / ORGANIZE</span><h2>workspaces</h2></div><span class="pill" id="workspace-count">0 saved</span></div>
+      <div class="card-heading"><div><span class="eyebrow">Organize</span><h2>Workspaces</h2></div><span class="pill" id="workspace-count">0 saved</span></div>
       <form id="workspace-form" class="inline-form"><input id="workspace-name" maxlength="48" required placeholder="new workspace name"><button class="primary">save current tabs</button></form>
       <p class="hint">restoring opens missing tabs and leaves your existing tabs untouched.</p>
       <div id="workspace-list" class="item-list"></div>
     </section>
     <section class="tool-card focus-card">
-      <div class="card-heading"><div><span class="eyebrow">02 / STAY ON TRACK</span><h2>focus mode</h2></div><span class="pill" id="focus-status">off</span></div>
+      <div class="card-heading"><div><span class="eyebrow">Focus</span><h2>Focus mode</h2></div><span class="pill" id="focus-status">off</span></div>
       <label class="switch-row"><span><strong>Enable focus mode</strong><small>manually activate your blocked-site list</small></span><input id="focus-enabled" type="checkbox"></label>
       <label class="field-label" for="focus-sites">websites to pause</label>
       <textarea id="focus-sites" rows="4" placeholder="example.com&#10;social.example"></textarea>
@@ -35,12 +35,12 @@
       <p class="hint">the focus screen is a reminder overlay, not a security restriction.</p>
     </section>
     <section class="tool-card diagnostics-card" id="diagnostics">
-      <div class="card-heading"><div><span class="eyebrow">03 / SYSTEM STATUS</span><h2>diagnostics</h2></div><button id="refresh-diagnostics" class="quiet">refresh</button></div>
+      <div class="card-heading"><div><span class="eyebrow">System status</span><h2>Diagnostics</h2></div><button id="refresh-diagnostics" class="quiet">refresh</button></div>
       <div id="diagnostics-grid" class="metrics-grid"></div>
       <div id="diagnostic-errors" class="diagnostic-errors"></div><button id="enable-notifications" class="quiet">enable browser notifications</button>
     </section>
     <section class="tool-card update-card">
-      <div class="card-heading"><div><span class="eyebrow">04 / WHAT'S NEW</span><h2>update center</h2></div><span class="pill" id="update-status">not connected</span></div>
+      <div class="card-heading"><div><span class="eyebrow">What's new</span><h2>Update center</h2></div><span class="pill" id="update-status">not connected</span></div>
       <div class="update-connection">
         <label class="field-label" for="update-api-url">Google Apps Script web app URL</label>
         <input id="update-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url">
@@ -50,7 +50,7 @@
         <p class="hint" id="update-connection-help">Deploy your own Google Apps Script backend, then paste its /exec URL and generated key here. Credentials are stored in extension-local storage.</p>
       </div>
       <div class="update-sources">
-        <div class="card-heading"><div><span class="eyebrow">SOURCES</span><h3>what to monitor</h3></div><span class="pill" id="source-count">0 sources</span></div>
+        <div class="card-heading"><div><span class="eyebrow">Sources</span><h3>What to monitor</h3></div><span class="pill" id="source-count">0 sources</span></div>
         <form id="source-form" class="source-form">
           <input id="source-name" required maxlength="80" placeholder="source name">
           <select id="source-category" aria-label="Source category"><option value="vex">VEX / robotics</option><option value="xbox">Xbox</option><option value="fortnite">Fortnite</option><option value="browser">Browser</option></select>
@@ -63,7 +63,7 @@
         <div id="source-list" class="item-list"></div>
       </div>
       <div class="update-feed">
-        <div class="card-heading"><div><span class="eyebrow">LATEST</span><h3>recent updates</h3></div><span class="hint" id="update-last-run">not synced yet</span></div>
+        <div class="card-heading"><div><span class="eyebrow">Latest</span><h3>Recent updates</h3></div><span class="hint" id="update-last-run">not synced yet</span></div>
         <div id="update-list" class="item-list"><p class="empty">connect your Apps Script backend to load updates.</p></div>
       </div>
     </section>
