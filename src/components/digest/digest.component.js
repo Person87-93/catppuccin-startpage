@@ -12,7 +12,7 @@ class DailyDigest extends Component {
       ".assignments-widget { position:fixed; left:18px; top:18px; width:min(350px,calc(100vw - 36px)); max-height:38vh; overflow:auto; padding:13px 15px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f2; box-shadow:0 12px 34px #0007; backdrop-filter:blur(16px); }",
       ".assignments-widget[hidden], .calendar-panel[hidden] { display:none; }",
       ".assignments-widget h3 { margin:0 0 7px; color:" + CONFIG.palette.text + "; font-size:13px; letter-spacing:0; text-transform:none; }",
-      ".assignments-widget .entry { padding:7px 0; }",
+      ".assignments-widget .entry { padding:7px 0; } .assignments-widget .due-soon { color:" + CONFIG.palette.peach + "; font-weight:700; }",
       ".calendar-panel { position:fixed; top:62px; right:8px; width:min(620px,calc(100vw - 28px)); max-height:75vh; overflow:auto; padding:16px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f5; box-shadow:0 18px 48px #0008; backdrop-filter:blur(18px); }",
       ".calendar-panel[hidden] { display:none; }",
       ".calendar-panel .entry { padding:9px 0; }",
@@ -171,9 +171,10 @@ class DailyDigest extends Component {
     if (digest.topPriority) this.addBlock("top priority", digest.topPriority + (digest.priorityReason ? " · " + digest.priorityReason : ""), "priority");
     if (digest.nextEvent) this.addBlock("next event", digest.nextEvent, "summary");
     if (digest.projectHighlight) this.addBlock("project highlight", digest.projectHighlight, "summary");
-    this.addList("tasks", data.tasks || [], item => item.title, item => [item.dueAt, item.priority, item.status].filter(Boolean).join(" · "));
+    const upcomingTasks = this.getUpcomingAssignments(data.tasks || []);
+    this.addList("tasks", upcomingTasks, item => item.title, item => [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · "));
     this.addList("upcoming", data.calendar || [], item => item.title, item => [item.startAt, item.location].filter(Boolean).join(" · "));
-    this.renderAssignments(data.tasks || []);
+    this.renderAssignments(upcomingTasks);
     this.renderCalendar(data.calendar || []);
     this.addList("project updates", data.projects || [], item => item.project, item => item.update, item => item.url);
     this.addList("updates", data.updates || data.news || [], item => item.title, item => [item.category, item.source, item.summary].filter(Boolean).join(" · "), item => item.url);
@@ -198,37 +199,67 @@ class DailyDigest extends Component {
     if (Number.isNaN(parsed.getTime())) return String(value);
     return parsed.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   }
+  parseAssignmentDue(value) {
+    if (!value) return NaN;
+    const raw = String(value).trim();
+    const dateOnly = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    if (dateOnly) return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 23, 59, 59, 999).getTime();
+    return Date.parse(raw);
+  }
+  getUpcomingAssignments(items, limit = 5) {
+    const now = Date.now();
+    return items.filter(item => {
+      const source = String(item.source || "").toLowerCase();
+      const status = String(item.status || "").trim().toLowerCase();
+      const due = this.parseAssignmentDue(item.dueAt);
+      const closed = /^(done|complete|completed|submitted|graded|cancelled|canceled)$/i.test(status);
+      return item.title && source.includes("schoology") && !closed && (!Number.isFinite(due) || due >= now);
+    }).sort((a, b) => {
+      const da = this.parseAssignmentDue(a.dueAt), db = this.parseAssignmentDue(b.dueAt);
+      if (!Number.isFinite(da)) return Number.isFinite(db) ? 1 : 0;
+      if (!Number.isFinite(db)) return -1;
+      return da - db;
+    }).slice(0, limit);
+  }
+  assignmentDueLabel(value) {
+    const due = this.parseAssignmentDue(value);
+    if (!Number.isFinite(due)) return "due date unavailable";
+    const remaining = due - Date.now();
+    if (remaining <= 3 * 60 * 60 * 1000) {
+      if (remaining < 60 * 1000) return "due in less than a minute";
+      const minutes = Math.ceil(remaining / 60000);
+      const hours = Math.floor(minutes / 60), rest = minutes % 60;
+      return hours ? "due in " + hours + "h " + rest + "m" : "due in " + rest + "m";
+    }
+    const dueDate = new Date(due), today = new Date();
+    if (dueDate.getFullYear() === today.getFullYear() && dueDate.getMonth() === today.getMonth() && dueDate.getDate() === today.getDate()) {
+      return "due today at " + dueDate.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+    return "due " + this.formatEventDate(value);
+  }
   renderAssignments(items) {
     if (!this.assignments) return;
     this.assignments.replaceChildren();
-    const now = Date.now();
-    const tasks = items.filter(item => {
-      const due = item.dueAt ? new Date(item.dueAt).getTime() : NaN;
-      const source = String(item.source || "").toLowerCase();
-      return source.includes("schoology") && item.status !== "cancelled" && (!Number.isFinite(due) || due >= now - 7 * 86400000);
-    }).sort((a, b) => {
-      const da = a.dueAt ? new Date(a.dueAt).getTime() : Infinity;
-      const db = b.dueAt ? new Date(b.dueAt).getTime() : Infinity;
-      return da - db;
-    }).slice(0, 5);
     const heading = document.createElement("h3");
     heading.textContent = "upcoming assignments";
     this.assignments.append(heading);
-    if (!tasks.length) {
+    if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "empty";
       empty.textContent = "no upcoming assignments found.";
       this.assignments.append(empty);
       return;
     }
-    tasks.forEach(item => {
+    items.forEach(item => {
       const row = document.createElement("div");
       row.className = "entry";
-      const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
+      const title = item.url && /^https?:\\/\\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
       if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled assignment";
       const detail = document.createElement("p");
-      detail.textContent = [item.dueAt ? "due " + this.formatEventDate(item.dueAt) : "due date unavailable", item.priority, item.status].filter(Boolean).join(" · ");
+      const due = this.parseAssignmentDue(item.dueAt);
+      detail.textContent = [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · ");
+      if (Number.isFinite(due) && due - Date.now() <= 3 * 60 * 60 * 1000) detail.className = "due-soon";
       row.append(title, detail);
       this.assignments.append(row);
     });
