@@ -10,7 +10,7 @@ const default_configuration = {
   overrideStorage: true,
   temperature: {
     location: "London",
-    scale: "C",
+    scale: "F",
   },
   clock: {
     format: "k:i p",
@@ -49,7 +49,7 @@ const default_configuration = {
   tabs: [
     {
       name: "everyday",
-      background_url: "src/img/banners/banner_14.gif",
+      background_url: "",
       categories: [
         { name: "social", links: [
           { name: "TikTok", url: "https://www.tiktok.com", icon: "brand-tiktok", icon_color: palette.green },
@@ -71,7 +71,7 @@ const default_configuration = {
     },
     {
       name: "entertainment",
-      background_url: "src/img/banners/banner_07.gif",
+      background_url: "",
       categories: [
         { name: "gaming", links: [
           { name: "Xbox Cloud Gaming", url: "https://www.xbox.com/en-us/play", icon: "brand-xbox", icon_color: palette.green },
@@ -95,7 +95,7 @@ const default_configuration = {
     },
     {
       name: "technical",
-      background_url: "src/img/banners/banner_15.gif",
+      background_url: "",
       categories: [
         { name: "development", links: [
           { name: "GitHub", url: "https://github.com", icon: "brand-github", icon_color: palette.green },
