@@ -108,6 +108,28 @@ class Search extends Component {
           color: ${CONFIG.palette.lavender};
           font-weight: 700;
       }
+
+      /* A direct search surface with clear focus and readable engine labels. */
+      #search {
+          background: ${CONFIG.palette.base};
+          backdrop-filter: none;
+      }
+      #search input {
+          border: 0;
+          border-bottom: 1px solid ${CONFIG.palette.surface1};
+          box-shadow: none;
+          padding: 12px 0;
+          color: ${CONFIG.palette.text};
+          font: 500 20px/1.4 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          letter-spacing: 0;
+      }
+      #search input:focus { border-bottom-color: ${CONFIG.palette.blue}; box-shadow: none; }
+      #search .close { color: ${CONFIG.palette.subtext1}; }
+      #search .close:hover { color: ${CONFIG.palette.text}; filter: none; }
+      .search-engines { color: ${CONFIG.palette.subtext0}; }
+      .search-engines li p { font: 500 12px system-ui, sans-serif; }
+      .search-engines li.active { color: ${CONFIG.palette.blue}; }
+
     `;
   }
 
