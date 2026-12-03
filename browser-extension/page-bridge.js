@@ -72,6 +72,7 @@
 
     const browserToolsTypes = new Set([
       "browser-tools-open-dashboard",
+      "browser-tools-open-updates",
       "browser-tools-open-shortcut-settings",
       "browser-tools-workspaces-get",
       "browser-tools-workspace-save",
