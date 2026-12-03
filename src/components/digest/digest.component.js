@@ -12,7 +12,7 @@ class DailyDigest extends Component {
       ".assignments-widget { position:fixed; left:18px; top:18px; width:min(350px,calc(100vw - 36px)); max-height:38vh; overflow:auto; padding:13px 15px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f2; box-shadow:0 12px 34px #0007; backdrop-filter:blur(16px); }",
       ".assignments-widget[hidden], .calendar-panel[hidden] { display:none; }",
       ".assignments-widget h3 { margin:0 0 7px; color:" + CONFIG.palette.text + "; font-size:13px; letter-spacing:0; text-transform:none; }",
-      ".assignments-widget .entry { padding:7px 0; } .assignments-widget .due-soon { color:" + CONFIG.palette.peach + "; font-weight:700; }",
+      ".assignments-widget .entry { padding:7px 0; } .assignments-widget .due-soon { color:" + CONFIG.palette.peach + "; font-weight:700; } .assignments-widget .more-assignments { margin-top:5px; border-top:1px solid " + CONFIG.palette.surface0 + "; } .assignments-widget .more-assignments summary { padding:9px 0 2px; color:" + CONFIG.palette.blue + "; font-size:11px; cursor:pointer; user-select:none; }",
       ".calendar-panel { position:fixed; top:62px; right:8px; width:min(620px,calc(100vw - 28px)); max-height:75vh; overflow:auto; padding:16px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:12px; background:" + CONFIG.palette.base + "f5; box-shadow:0 18px 48px #0008; backdrop-filter:blur(18px); }",
       ".calendar-panel[hidden] { display:none; }",
       ".calendar-panel .entry { padding:9px 0; }",
@@ -254,7 +254,7 @@ class DailyDigest extends Component {
       this.assignments.append(empty);
       return;
     }
-    items.forEach(item => {
+    const createRow = item => {
       const row = document.createElement("div");
       row.className = "entry";
       const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
@@ -265,8 +265,19 @@ class DailyDigest extends Component {
       detail.textContent = [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · ");
       if (Number.isFinite(due) && due - Date.now() <= 3 * 60 * 60 * 1000) detail.className = "due-soon";
       row.append(title, detail);
-      this.assignments.append(row);
-    });
+      return row;
+    };
+    this.assignments.append(createRow(items[0]));
+    if (items.length > 1) {
+      const more = document.createElement("details");
+      more.className = "more-assignments";
+      const summary = document.createElement("summary");
+      summary.textContent = items.length - 1 + " more " + (items.length === 2 ? "assignment" : "assignments");
+      const list = document.createElement("div");
+      items.slice(1).forEach(item => list.append(createRow(item)));
+      more.append(summary, list);
+      this.assignments.append(more);
+    }
   }
   dateKey(date) {
     return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
