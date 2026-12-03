@@ -172,7 +172,8 @@ class DailyDigest extends Component {
     if (digest.nextEvent) this.addBlock("next event", digest.nextEvent, "summary");
     if (digest.projectHighlight) this.addBlock("project highlight", digest.projectHighlight, "summary");
     const upcomingTasks = this.getUpcomingAssignments(data.tasks || []);
-    this.addList("tasks", upcomingTasks, item => item.title, item => [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · "));
+    const taskList = this.getUpcomingTasks(data.tasks || []);
+    this.addList("tasks", taskList, item => item.title, item => [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · "));
     this.addList("upcoming", data.calendar || [], item => item.title, item => [item.startAt, item.location].filter(Boolean).join(" · "));
     this.renderAssignments(upcomingTasks);
     this.renderCalendar(data.calendar || []);
@@ -206,20 +207,23 @@ class DailyDigest extends Component {
     if (dateOnly) return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 23, 59, 59, 999).getTime();
     return Date.parse(raw);
   }
-  getUpcomingAssignments(items, limit = 5) {
+  getUpcomingTasks(items, limit = 8) {
     const now = Date.now();
     return items.filter(item => {
-      const source = String(item.source || "").toLowerCase();
       const status = String(item.status || "").trim().toLowerCase();
       const due = this.parseAssignmentDue(item.dueAt);
       const closed = /^(done|complete|completed|submitted|graded|cancelled|canceled)$/i.test(status);
-      return item.title && source.includes("schoology") && !closed && (!Number.isFinite(due) || due >= now);
+      return item.title && !closed && (!Number.isFinite(due) || due >= now);
     }).sort((a, b) => {
       const da = this.parseAssignmentDue(a.dueAt), db = this.parseAssignmentDue(b.dueAt);
       if (!Number.isFinite(da)) return Number.isFinite(db) ? 1 : 0;
       if (!Number.isFinite(db)) return -1;
       return da - db;
     }).slice(0, limit);
+  }
+  getUpcomingAssignments(items, limit = 5) {
+    const schoologyTasks = items.filter(item => String(item.source || "").toLowerCase().includes("schoology"));
+    return this.getUpcomingTasks(schoologyTasks, limit);
   }
   assignmentDueLabel(value) {
     const due = this.parseAssignmentDue(value);
