@@ -8,274 +8,67 @@ class AppearanceSettings extends Component {
 
   style() {
     return `
-      .settings-toggle { height: 100%; display: flex; align-items: center; padding: 0; border: 0; background: transparent; color: ${CONFIG.palette.text}; cursor: pointer; }
-      .settings-toggle i { font-size: 16pt; }
-      .settings-dialog { width: min(790px, calc(100vw - 32px)); max-height: min(92vh, 820px); margin: auto; padding: 0; overflow: visible; border: 0; background: transparent; color: ${CONFIG.palette.text}; }
-      .settings-dialog::backdrop { background: rgb(10 10 18 / 68%); backdrop-filter: blur(7px); }
-      .panel { width: 100%; max-height: min(92vh, 820px); overflow: auto; box-sizing: border-box; padding: 26px; border: 1px solid color-mix(in srgb, white var(--startpage-glass-edge, 0%), ${CONFIG.palette.surface1}); border-radius: 18px; background: linear-gradient(145deg, color-mix(in srgb, color-mix(in srgb, ${CONFIG.palette.mantle} 88%, ${CONFIG.palette.mauve} 12%) var(--startpage-glass-opacity, 97%), transparent), color-mix(in srgb, color-mix(in srgb, ${CONFIG.palette.base} 88%, ${CONFIG.palette.blue} 12%) var(--startpage-glass-opacity, 97%), transparent)); color: ${CONFIG.palette.text}; box-shadow: inset 0 1px 0 rgba(255,255,255,var(--startpage-glass-highlight, 0)), 0 22px 70px rgb(0 0 0 / 48%); backdrop-filter: blur(calc(var(--startpage-blur, 0px) + var(--startpage-glass-blur, 0px))) saturate(calc(100% + var(--startpage-glass-strength, 0%))); font: 400 14px 'Nunito', 'Roboto', sans-serif; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
-      .heading { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 4px 0 16px; border-bottom: 1px solid ${CONFIG.palette.surface1}; }
-      .heading h2 { color: ${CONFIG.palette.lavender || CONFIG.palette.mauve}; font: 800 26px 'Nunito', sans-serif; letter-spacing: -.035em; margin: 0; }
-      .heading::after { content: "PERSONALIZE YOUR SPACE"; margin-left: auto; margin-right: 18px; color: ${CONFIG.palette.subtext0}; font: 700 10px 'Raleway', sans-serif; letter-spacing: .16em; }
-      .heading button { border: 0; background: none; color: ${CONFIG.palette.text}; cursor: pointer; }
-      .settings-nav { grid-column: 1; grid-row: 2 / span 4; display: flex; flex-direction: column; gap: 8px; max-height: min(70vh, 620px); overflow-y: auto; padding: 10px; border: 1px solid ${CONFIG.palette.surface0}; border-radius: 14px; background: color-mix(in srgb, ${CONFIG.palette.surface0} 32%, transparent); align-self: start; position: sticky; top: 0; }
-      .category { display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 8px; min-height: 56px; padding: 9px 10px; text-align: left; border: 1px solid transparent; border-radius: 10px; color: ${CONFIG.palette.subtext1}; background: transparent; cursor: pointer; transition: .18s ease; }
-      .category i { grid-row: 1 / 3; font-size: 19px; }
-      .category span { color: inherit; font: 800 13px 'Nunito', sans-serif; }
-      .category small { color: ${CONFIG.palette.subtext0}; font: 600 10px 'Roboto', sans-serif; }
-      .category:hover { color: ${CONFIG.palette.text}; background: color-mix(in srgb, ${CONFIG.palette.surface1} 45%, transparent); }
-      .category.active { color: ${CONFIG.palette.lavender || CONFIG.palette.mauve}; border-color: color-mix(in srgb, ${CONFIG.palette.mauve} 42%, transparent); background: linear-gradient(110deg, color-mix(in srgb, ${CONFIG.palette.mauve} 17%, transparent), color-mix(in srgb, ${CONFIG.palette.blue} 12%, transparent)); }
-      .settings-main { grid-column: 2; grid-row: 2; min-width: 0; }
-      .settings-page { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 0 12px; }
-      .settings-page.active { display: grid; }
-      .page-heading { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; margin: 2px 0 13px; color: ${CONFIG.palette.text}; font: 800 17px 'Nunito', sans-serif; }
-      .page-heading span { color: ${CONFIG.palette.subtext0}; font: 700 9px 'Raleway', sans-serif; letter-spacing: .15em; }
-      .settings-page > .control { min-width: 0; }
-      .settings-page > .section-title, .settings-page > .widget-switches, .settings-page > .website-settings, .settings-page > .element-hiding { grid-column: 1 / -1; }
-      .control { min-width: 0; margin: 7px 0; padding: 13px 14px; border: 1px solid ${CONFIG.palette.surface0}; border-radius: 12px; background: color-mix(in srgb, ${CONFIG.palette.surface0} 42%, transparent); transition: border-color .18s ease, background .18s ease, transform .18s ease; }
-      .control:hover { border-color: ${CONFIG.palette.mauve}; background: color-mix(in srgb, ${CONFIG.palette.surface0} 68%, transparent); transform: translateY(-1px); }
-      .section-title { grid-column: 1 / -1; margin: 22px 0 5px; padding: 0 0 9px 2px; border-bottom: 1px solid ${CONFIG.palette.surface1}; color: ${CONFIG.palette.mauve}; font: 800 11px 'Raleway', 'Nunito', sans-serif; letter-spacing: .16em; text-transform: uppercase; }
-      .section-title::before { content: "✦"; margin-right: 8px; color: ${CONFIG.palette.peach}; }
-      .control label { display: flex; justify-content: space-between; margin-bottom: 7px; color: ${CONFIG.palette.text}; font-weight: 700; }
-      .control input[type="range"] { width: 100%; accent-color: var(--startpage-accent, var(--accent)); cursor: pointer; }
-      .control input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, ${CONFIG.palette.mauve}, ${CONFIG.palette.blue}); }
-      .control input[type="range"]::-webkit-slider-thumb { margin-top: -5px; }
-      .control output { color: ${CONFIG.palette.lavender || CONFIG.palette.blue}; font: 800 12px 'Roboto', sans-serif; font-variant-numeric: tabular-nums; }
-      .control select { outline: none; transition: border-color .15s ease; }
-      .control select:focus, .element-hiding textarea:focus { border-color: ${CONFIG.palette.mauve}; }
-      .control input[type="color"] { width: 44px; height: 30px; border: 0; background: transparent; cursor: pointer; }
-      .control select { width: 100%; padding: 9px; border: 1px solid ${CONFIG.palette.surface1}; border-radius: 6px; background: ${CONFIG.palette.base}; color: ${CONFIG.palette.text}; }
-      .widget-switches { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-      .widget-switches label { display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 12px; border: 1px solid ${CONFIG.palette.surface0}; border-radius: 10px; background: color-mix(in srgb, ${CONFIG.palette.surface0} 42%, transparent); cursor: pointer; font-weight: 700; transition: .18s ease; }
-      .widget-switches label:hover { border-color: ${CONFIG.palette.teal}; background: color-mix(in srgb, ${CONFIG.palette.teal} 10%, transparent); }
-      .widget-switches input { width: 16px; height: 16px; }
-      .widget-switches input { accent-color: var(--startpage-accent, var(--accent)); }
-      .website-settings { grid-column: 1 / -1; margin-top: 4px; padding: 10px 14px 14px; border: 1px solid ${CONFIG.palette.surface0}; border-radius: 12px; background: color-mix(in srgb, ${CONFIG.palette.surface0} 25%, transparent); display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-      .website-settings > .help, .website-settings > .website-grid { grid-column: 1 / -1; }
-      .website-settings > .control:first-child { grid-column: 1 / -1; }
-      .website-settings > .control { background: transparent; border: 0; padding: 7px 2px; }
-      .website-settings > .control:hover { transform: none; background: transparent; }
-      .website-settings > .website-grid .control { background: transparent; border: 0; padding: 4px 2px; }
-      .element-hiding { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid ${CONFIG.palette.surface0}; border-radius: 12px; background: color-mix(in srgb, ${CONFIG.palette.surface0} 25%, transparent); }
-      .element-hiding .control { background: transparent; border: 0; padding: 5px 0; }
-      .element-hiding .control:hover { transform: none; }
-      .element-hiding textarea { width: 100%; min-height: 76px; resize: vertical; box-sizing: border-box; padding: 10px; border: 1px solid ${CONFIG.palette.surface1}; border-radius: 8px; background: ${CONFIG.palette.base}; color: ${CONFIG.palette.text}; font: 12px monospace; }
-      .website-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
-      .website-grid .control { margin: 8px 0; }
-      .website-colour { display: flex; align-items: center; justify-content: space-between; }
-      .help { grid-column: 1 / -1; color: ${CONFIG.palette.subtext1}; font-size: 12px; line-height: 1.6; }
-      .panel > .help { margin: 12px 0 0; }
-      .actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 15px; border-top: 1px solid ${CONFIG.palette.surface1}; }
-      .actions button { border: 1px solid ${CONFIG.palette.surface1}; border-radius: 8px; padding: 10px 15px; background: ${CONFIG.palette.surface0}; color: ${CONFIG.palette.text}; cursor: pointer; font-weight: 800; transition: .18s ease; }
-      .actions button:hover { border-color: ${CONFIG.palette.mauve}; filter: brightness(1.08); transform: translateY(-1px); }
-      .actions .done { background: linear-gradient(110deg, ${CONFIG.palette.mauve}, ${CONFIG.palette.blue}); color: ${CONFIG.palette.crust}; border: 0; }
-      .website-status, .hiding-status { margin-top: 8px; }
-      @media (max-width: 640px) { .panel { grid-template-columns: 1fr; padding: 17px; } .heading::after { display: none; } .settings-nav { grid-column: 1; grid-row: auto; flex-direction: row; overflow-x: auto; position: static; padding: 6px; } .category { flex: 1 0 112px; min-height: 48px; } .category small { display: none; } .settings-main { grid-column: 1; grid-row: auto; } .settings-page { grid-template-columns: 1fr; } .settings-page > .control { grid-column: 1; } .section-title, .widget-switches, .website-settings, .element-hiding, .actions, .panel > .help { grid-column: 1; } .widget-switches { grid-template-columns: 1fr 1fr; } .website-settings { grid-template-columns: 1fr; } }
-
-      /* A quieter settings surface with clearer navigation and controls. */
-      .settings-dialog { width: min(860px, calc(100vw - 28px)); }
-      .panel {
-          padding: 24px;
-          border: 1px solid ${CONFIG.palette.surface1};
-          border-radius: 12px;
-          background: ${CONFIG.palette.base};
-          box-shadow: 0 18px 48px rgb(0 0 0 / 34%);
-          backdrop-filter: none;
-          font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      }
-      .heading { margin-bottom: 18px; padding-bottom: 14px; }
-      .heading h2 { color: ${CONFIG.palette.text}; font: 650 22px/1.25 system-ui, sans-serif; }
-      .heading::after { content: none; }
-      .settings-nav {
-          gap: 4px;
-          padding: 6px;
-          border: 1px solid ${CONFIG.palette.surface0};
-          border-radius: 9px;
-          background: ${CONFIG.palette.mantle};
-      }
-      .category { min-height: 48px; border-radius: 6px; }
-      .category span { font: 600 13px system-ui, sans-serif; }
-      .category.active {
-          color: ${CONFIG.palette.text};
-          border-color: ${CONFIG.palette.surface1};
-          background: ${CONFIG.palette.surface0};
-      }
-      .category.active span { color: ${CONFIG.palette.text}; }
-      .category.active i { color: ${CONFIG.palette.blue}; }
-      .settings-page { gap: 10px 12px; }
-      .page-heading {
-          color: ${CONFIG.palette.text};
-          font: 650 18px/1.3 system-ui, sans-serif;
-          letter-spacing: -.02em;
-      }
-      .page-heading span {
-          color: ${CONFIG.palette.subtext0};
-          font: 600 10px system-ui, sans-serif;
-          letter-spacing: .04em;
-      }
-      .section-title {
-          color: ${CONFIG.palette.subtext1};
-          font: 650 12px system-ui, sans-serif;
-          letter-spacing: .02em;
-          text-transform: none;
-      }
-      .section-title::before { content: none; }
-      .control {
-          padding: 13px;
-          border: 1px solid ${CONFIG.palette.surface0};
-          border-radius: 8px;
-          background: ${CONFIG.palette.mantle};
-          transition: border-color .15s ease, background .15s ease;
-      }
-      .control:hover { border-color: ${CONFIG.palette.surface1}; background: ${CONFIG.palette.mantle}; transform: none; }
-      .control label { font-weight: 600; }
-      .control input[type="range"] { accent-color: ${CONFIG.palette.blue}; }
-      .control input[type="range"]::-webkit-slider-runnable-track { background: ${CONFIG.palette.surface1}; }
-      .control output { color: ${CONFIG.palette.text}; }
-      .control select, .element-hiding textarea { border-radius: 6px; }
-      .widget-switches { gap: 7px; }
-      .widget-switches label {
-          min-height: 42px;
-          padding: 0 10px;
-          border: 1px solid ${CONFIG.palette.surface0};
-          border-radius: 7px;
-          background: ${CONFIG.palette.mantle};
-          font-weight: 500;
-      }
-      .widget-switches label:hover { border-color: ${CONFIG.palette.surface1}; background: ${CONFIG.palette.mantle}; }
-      .website-settings, .element-hiding {
-          border: 1px solid ${CONFIG.palette.surface0};
-          border-radius: 8px;
-          background: ${CONFIG.palette.mantle};
-      }
-      .actions { margin-top: 16px; padding-top: 13px; }
-      .actions button { border-radius: 6px; font-weight: 600; }
-      .actions .done { border: 1px solid ${CONFIG.palette.blue}; background: ${CONFIG.palette.blue}; color: ${CONFIG.palette.crust}; }
-      @media (max-width: 640px) {
-          .panel { padding: 16px; }
-          .settings-nav { gap: 4px; }
-      }
-
-      /* Settings: a compact workspace control panel, not a grid of decorative tiles. */
-      .settings-dialog { width: min(940px, calc(100vw - 32px)); max-height: 90vh; }
-      .panel {
-          grid-template-columns: 190px minmax(0, 1fr);
-          gap: 0 24px;
-          padding: 24px 26px;
-          border: 1px solid ${CONFIG.palette.surface1};
-          border-radius: 12px;
-          background: ${CONFIG.palette.base};
-          box-shadow: 0 18px 54px rgb(0 0 0 / 30%);
-          backdrop-filter: none;
-          font: 400 13px/1.45 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      }
-      .heading { margin-bottom: 18px; padding-bottom: 14px; }
-      .heading h2 { color: ${CONFIG.palette.text}; font: 650 21px/1.25 system-ui, sans-serif; }
-      .settings-nav {
-          grid-column: 1;
-          grid-row: 2;
-          gap: 2px;
-          padding: 0 12px 0 0;
-          border: 0;
-          border-right: 1px solid ${CONFIG.palette.surface0};
-          border-radius: 0;
-          background: transparent;
-          position: static;
-          max-height: min(68vh, 600px);
-      }
-      .category {
-          grid-template-columns: 22px 1fr;
-          min-height: 40px;
-          padding: 8px 9px;
-          border: 0;
-          border-radius: 5px;
-          color: ${CONFIG.palette.subtext1};
-      }
-      .category i { font-size: 17px; }
-      .category span { font: 550 12px/1.3 system-ui, sans-serif; }
-      .category small { display: none; }
-      .category:hover { color: ${CONFIG.palette.text}; background: ${CONFIG.palette.mantle}; }
-      .category.active {
-          color: ${CONFIG.palette.text};
-          border: 0;
-          background: ${CONFIG.palette.surface0};
-      }
-      .category.active i { color: ${CONFIG.palette.blue}; }
-      .settings-main { grid-column: 2; grid-row: 2; min-width: 0; }
-      .settings-page { gap: 8px 14px; }
-      .page-heading {
-          margin: 0 0 8px;
-          color: ${CONFIG.palette.text};
-          font: 650 17px/1.3 system-ui, sans-serif;
-      }
-      .page-heading span { color: ${CONFIG.palette.subtext0}; font: 550 9px system-ui, sans-serif; }
-      .section-title {
-          margin: 14px 0 2px;
-          padding: 0 0 7px;
-          border-bottom: 1px solid ${CONFIG.palette.surface0};
-          color: ${CONFIG.palette.subtext1};
-          font: 600 11px system-ui, sans-serif;
-          letter-spacing: .01em;
-          text-transform: none;
-      }
-      .section-title::before { content: none; }
-      .control {
-          margin: 0;
-          padding: 10px 0;
-          border: 0;
-          border-bottom: 1px solid ${CONFIG.palette.surface0};
-          border-radius: 0;
-          background: transparent;
-          transition: none;
-      }
-      .control:hover { border-color: ${CONFIG.palette.surface0}; background: transparent; transform: none; }
-      .control label { margin-bottom: 8px; font-weight: 550; }
-      .control input[type="range"] { accent-color: ${CONFIG.palette.blue}; }
-      .control input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 3px; background: ${CONFIG.palette.surface1}; }
-      .control output { color: ${CONFIG.palette.subtext1}; font: 550 11px system-ui, sans-serif; }
-      .control select, .element-hiding textarea { border-radius: 5px; }
-      .widget-switches { gap: 0 14px; }
-      .widget-switches label {
-          min-height: 38px;
-          padding: 0 4px;
-          border: 0;
-          border-bottom: 1px solid ${CONFIG.palette.surface0};
-          border-radius: 0;
-          background: transparent;
-          font-weight: 450;
-      }
-      .widget-switches label:hover { border-color: ${CONFIG.palette.surface0}; background: transparent; }
-      .widget-switches input { accent-color: ${CONFIG.palette.blue}; }
-      .website-settings, .element-hiding {
-          border: 0;
-          border-radius: 0;
-          background: transparent;
-          padding: 4px 0;
-      }
-      .website-settings > .control { border-bottom: 1px solid ${CONFIG.palette.surface0}; }
-      .website-grid { gap: 0 12px; }
-      .website-grid .control { margin: 0; }
-      .actions { margin-top: 12px; padding-top: 12px; }
-      .actions button { border-radius: 5px; font-weight: 550; }
-      .actions .done { border: 0; background: ${CONFIG.palette.blue}; color: ${CONFIG.palette.crust}; }
-      @media (max-width: 640px) {
-          .panel { grid-template-columns: 1fr; padding: 16px; }
-          .settings-nav {
-              grid-column: 1;
-              grid-row: auto;
-              flex-direction: row;
-              gap: 3px;
-              overflow-x: auto;
-              border: 0;
-              border-bottom: 1px solid ${CONFIG.palette.surface0};
-              padding: 0 0 8px;
-              margin-bottom: 14px;
-          }
-          .category { flex: 0 0 auto; min-width: 92px; min-height: 40px; }
-          .settings-main { grid-column: 1; grid-row: auto; }
-          .settings-page { grid-template-columns: 1fr; }
-          .settings-page > .control, .section-title, .widget-switches, .website-settings, .element-hiding, .actions, .panel > .help { grid-column: 1; }
-          .widget-switches { grid-template-columns: 1fr 1fr; }
-          .website-settings { grid-template-columns: 1fr; }
+      .settings-toggle { display:flex; align-items:center; justify-content:center; height:100%; padding:0; border:0; background:transparent; color:${CONFIG.palette.text}; cursor:pointer; }
+      .settings-toggle i { font-size:16pt; }
+      .settings-dialog { width:min(920px,calc(100vw - 28px)); max-height:90vh; margin:auto; padding:0; overflow:visible; border:0; background:transparent; color:${CONFIG.palette.text}; }
+      .settings-dialog::backdrop { background:rgb(12 15 20 / 68%); }
+      .panel { display:grid; grid-template-columns:190px minmax(0,1fr); gap:0 24px; width:100%; max-height:90vh; overflow:auto; box-sizing:border-box; padding:24px 26px; border:1px solid ${CONFIG.palette.surface1}; border-radius:10px; background:${CONFIG.palette.base}; color:${CONFIG.palette.text}; box-shadow:0 16px 42px rgb(0 0 0 / 28%); font:400 13px/1.45 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+      .heading { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; margin:0 0 18px; padding:0 0 14px; border-bottom:1px solid ${CONFIG.palette.surface0}; }
+      .heading h2 { margin:0; color:${CONFIG.palette.text}; font:650 21px/1.25 system-ui,sans-serif; letter-spacing:-.02em; }
+      .heading button { border:0; background:transparent; color:${CONFIG.palette.subtext1}; cursor:pointer; }
+      .settings-nav { grid-column:1; grid-row:2; display:flex; flex-direction:column; gap:3px; align-self:start; max-height:68vh; overflow-y:auto; padding:0 12px 0 0; border:0; border-right:1px solid ${CONFIG.palette.surface0}; background:transparent; }
+      .category { display:grid; grid-template-columns:22px 1fr; align-items:center; gap:0 8px; min-height:40px; padding:8px 9px; border:0; border-radius:5px; background:transparent; color:${CONFIG.palette.subtext1}; text-align:left; cursor:pointer; }
+      .category i { grid-row:1/3; font-size:17px; color:inherit; }
+      .category span { font:550 12px/1.3 system-ui,sans-serif; }
+      .category small { display:none; }
+      .category:hover { background:${CONFIG.palette.mantle}; color:${CONFIG.palette.text}; }
+      .category.active { background:${CONFIG.palette.surface0}; color:${CONFIG.palette.text}; }
+      .category.active i { color:${CONFIG.palette.blue}; }
+      .settings-main { grid-column:2; grid-row:2; min-width:0; }
+      .settings-page { display:none; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:8px 14px; }
+      .settings-page.active { display:grid; }
+      .page-heading { grid-column:1/-1; display:flex; align-items:baseline; justify-content:space-between; margin:0 0 8px; color:${CONFIG.palette.text}; font:650 17px/1.3 system-ui,sans-serif; }
+      .page-heading span { color:${CONFIG.palette.subtext0}; font:550 9px system-ui,sans-serif; letter-spacing:.04em; }
+      .settings-page > .control { min-width:0; }
+      .settings-page > .section-title, .settings-page > .widget-switches, .settings-page > .website-settings, .settings-page > .element-hiding { grid-column:1/-1; }
+      .control { min-width:0; margin:0; padding:10px 0; border:0; border-bottom:1px solid ${CONFIG.palette.surface0}; border-radius:0; background:transparent; }
+      .control label { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; color:${CONFIG.palette.text}; font-weight:550; }
+      .control input[type="range"] { width:100%; accent-color:${CONFIG.palette.blue}; cursor:pointer; }
+      .control input[type="range"]::-webkit-slider-runnable-track { height:4px; border-radius:3px; background:${CONFIG.palette.surface1}; }
+      .control output { color:${CONFIG.palette.subtext1}; font:550 11px system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+      .control input[type="checkbox"] { width:16px; height:16px; accent-color:${CONFIG.palette.blue}; }
+      .control input[type="color"] { width:42px; height:28px; border:0; background:transparent; cursor:pointer; }
+      .control select, .element-hiding textarea, .control input[type="url"], .control input[type="password"], .control input[type="time"] { width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid ${CONFIG.palette.surface1}; border-radius:5px; background:${CONFIG.palette.mantle}; color:${CONFIG.palette.text}; font:inherit; }
+      .section-title { grid-column:1/-1; margin:14px 0 2px; padding:0 0 7px; border-bottom:1px solid ${CONFIG.palette.surface0}; color:${CONFIG.palette.subtext1}; font:600 11px system-ui,sans-serif; letter-spacing:.01em; }
+      .widget-switches { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 14px; }
+      .widget-switches label { display:flex; align-items:center; gap:8px; min-height:38px; padding:0 4px; border-bottom:1px solid ${CONFIG.palette.surface0}; color:${CONFIG.palette.text}; font-weight:450; cursor:pointer; }
+      .website-settings, .element-hiding { grid-column:1/-1; padding:4px 0; border:0; background:transparent; }
+      .website-settings { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+      .website-settings > .help, .website-settings > .website-grid, .website-settings > .control:first-child { grid-column:1/-1; }
+      .website-settings > .control { padding:7px 2px; }
+      .website-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+      .website-grid .control { margin:0; padding:4px 2px; }
+      .website-colour { display:flex; align-items:center; justify-content:space-between; }
+      .element-hiding .control { padding:5px 0; }
+      .element-hiding textarea { min-height:76px; resize:vertical; font:12px monospace; }
+      .help { grid-column:1/-1; color:${CONFIG.palette.subtext1}; font-size:12px; line-height:1.55; }
+      .panel > .help { margin:14px 0 0; }
+      .website-status, .hiding-status { margin-top:8px; }
+      .days { display:flex; flex-wrap:wrap; gap:10px; }
+      .days label { display:flex; align-items:center; gap:5px; }
+      .actions { grid-column:1/-1; display:flex; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid ${CONFIG.palette.surface0}; }
+      .actions button { padding:9px 13px; border:1px solid ${CONFIG.palette.surface1}; border-radius:5px; background:${CONFIG.palette.mantle}; color:${CONFIG.palette.text}; font:550 12px system-ui,sans-serif; cursor:pointer; }
+      .actions .done { border-color:${CONFIG.palette.blue}; background:${CONFIG.palette.blue}; color:${CONFIG.palette.crust}; }
+      button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid ${CONFIG.palette.blue}; outline-offset:2px; }
+      @media(max-width:640px) {
+        .panel { grid-template-columns:1fr; padding:16px; }
+        .settings-nav { grid-column:1; grid-row:auto; flex-direction:row; gap:3px; overflow-x:auto; border:0; border-bottom:1px solid ${CONFIG.palette.surface0}; padding:0 0 8px; margin-bottom:14px; }
+        .category { flex:0 0 auto; min-width:92px; }
+        .settings-main { grid-column:1; grid-row:auto; }
+        .settings-page { grid-template-columns:1fr; }
+        .settings-page > .control, .section-title, .widget-switches, .website-settings, .element-hiding, .actions, .panel > .help { grid-column:1; }
+        .widget-switches { grid-template-columns:1fr 1fr; }
+        .website-settings { grid-template-columns:1fr; }
       }
     `;
   }
@@ -303,12 +96,12 @@ class AppearanceSettings extends Component {
               <div class="control"><label for="transparency">Panel transparency <output data-value="transparency"></output></label><input id="transparency" type="range" min="55" max="100" value="100"></div>
           <div class="control"><label for="roundness">Corner roundness <output data-value="roundness"></output></label><input id="roundness" type="range" min="0" max="28" value="10"></div>
           <div class="control"><label for="blur">Background blur <output data-value="blur"></output></label><input id="blur" type="range" min="0" max="24" value="0"></div>
-              <div class="control"><label for="liquid-glass">Liquid Glass intensity <output data-value="liquid-glass"></output></label><input id="liquid-glass" type="range" min="0" max="100" value="46"><small class="help">Adjust the translucent tint, soft blur, colour and edge highlights across the startpage.</small></div>
+              <div class="control"><label for="liquid-glass">Liquid Glass intensity <output data-value="liquid-glass"></output></label><input id="liquid-glass" type="range" min="0" max="100" value="0"><small class="help">Adjust subtle transparency and blur across the main panel.</small></div>
           <div class="control"><label for="dim">Wallpaper dimming <output data-value="dim"></output></label><input id="dim" type="range" min="0" max="70" value="0"></div>
           <div class="control"><label for="panel-width">Panel width <output data-value="panel-width"></output></label><input id="panel-width" type="range" min="75" max="100" value="94"></div>
           <div class="control"><label for="text-scale">Link text size <output data-value="text-scale"></output></label><input id="text-scale" type="range" min="80" max="130" value="100"></div>
           <div class="control"><label for="spacing">Status bar spacing</label><select id="spacing"><option value="compact">Compact</option><option value="comfortable">Comfortable</option></select></div>
-          <div class="control"><label for="accent">Accent colour</label><input id="accent" type="color" value="${CONFIG.palette.mauve}"></div>
+          <div class="control"><label for="accent">Accent colour</label><input id="accent" type="color" value="${CONFIG.palette.blue}"></div>
             </section>
             <section class="settings-page" role="tabpanel" data-page="widgets">
               <h3 class="page-heading">Your dashboard <span>WIDGETS</span></h3>
@@ -419,12 +212,12 @@ class AppearanceSettings extends Component {
       transparency: 100,
       roundness: 10,
       blur: 0,
-      liquidGlass: 46,
+      liquidGlass: 0,
       dim: 0,
       panelWidth: 94,
       textScale: 100,
       spacing: "compact",
-      accent: CONFIG.palette.mauve,
+      accent: CONFIG.palette.blue,
       widgets: { clock: true, weather: true, battery: true, online: true, music: true },
       websiteAppearance: {
         enabled: false,
@@ -455,9 +248,12 @@ class AppearanceSettings extends Component {
       const defaults = this.defaults();
       const saved = JSON.parse(localStorage.getItem(AppearanceSettings.storageKey) || "{}");
       const legacyRules = saved.websiteAppearance?.hiddenElementsByHost || {};
+      const legacyPurpleAccent = String(saved.accent || "").toLowerCase() === "#8839ef";
       return {
         ...defaults,
         ...saved,
+        accent: legacyPurpleAccent ? CONFIG.palette.blue : (saved.accent || defaults.accent),
+        liquidGlass: legacyPurpleAccent && Number(saved.liquidGlass) === 46 ? 0 : (saved.liquidGlass ?? defaults.liquidGlass),
         widgets: { ...defaults.widgets, ...saved.widgets },
         websiteAppearance: { ...defaults.websiteAppearance, ...saved.websiteAppearance },
         elementHiding: saved.elementHiding || { enabled: Object.keys(legacyRules).length > 0, hiddenElementsByHost: legacyRules },
