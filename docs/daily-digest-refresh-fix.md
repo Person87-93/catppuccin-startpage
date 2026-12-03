@@ -8,17 +8,16 @@ The widget has a distinct refreshing state, disables its refresh button while wo
 
 ## Upcoming assignments issue
 
-The homepage's assignment widget intentionally filters Schoology tasks to hide items more than seven days overdue. The original Apps Script digest implementation read only the last 100 task rows, preserved sheet order, and returned the first eight active tasks. Older assignments could occupy all eight slots, so the homepage filtered every returned item and displayed an empty widget even though upcoming tasks existed later in the sheet.
+The homepage now receives the full task list and performs all upcoming-assignment selection itself. This removes the backend/page disagreement caused by two separate filtering windows.
 
-The corrected Apps Script `getDigest_()` now:
+The Apps Script endpoint returns all nonblank task records without filtering, sorting, or applying a display limit. The page uses the same collected Schoology records in both the upcoming widget and digest task list:
 
-- Reads up to 1,000 recent task rows.
-- Excludes completed and cancelled tasks.
-- Keeps tasks due within the last seven days or in the future, plus tasks without a due date.
-- Sorts tasks by due date, with undated tasks last.
-- Returns the first eight relevant tasks.
+- Excludes completed, submitted, graded, cancelled, and already-past assignments.
+- Sorts remaining assignments by their actual due date, with undated items last.
+- Shows the next five assignments, so later deadlines fill empty space when only a few are due today.
+- Highlights deadlines within the next three hours with a relative countdown.
 
-The existing JSON response shape and API actions are preserved. No frontend change is required for this particular bug.
+The JSON response shape and collector remain unchanged.
 
 ## Deployment boundaries
 
@@ -29,4 +28,4 @@ The existing JSON response shape and API actions are preserved. No frontend chan
 
 ## Validation notes
 
-The live Google Sheet contained four open Schoology assignments when this issue was investigated. The old Apps Script source returned old September/October assignments first; the corrected repository source selects the upcoming tasks before the homepage's seven-day filter is applied.
+The live Google Sheet contained four open Schoology assignments when this issue was investigated. The Apps Script source now returns the complete task list; the page applies the only upcoming-assignment filter.
