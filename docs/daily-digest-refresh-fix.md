@@ -1,19 +1,32 @@
-# Daily digest refresh fix
+# Daily digest and assignment fixes
 
-## What was broken
-The homepage refresh button only requested the existing `digest` response. It did not run the Apps Script `collect-now` action, so the widget could repeatedly display stale sheet data. The page bridge also only forwarded the read-only digest request.
+## Homepage refresh behavior
 
-## Changes in 1.6.3
-- Added a trusted `startpage-digest-refresh` message from the homepage through the extension page bridge.
-- The extension now runs `collect-now`, refreshes its update-feed cache, and then reads the digest.
-- The widget has a distinct refreshing state, disables its refresh button while work is in progress, allows up to 60 seconds for collection, and shows refresh errors without discarding cached content.
-- Bumped the browser extension manifest version to 1.6.3.
+The homepage sends a trusted `startpage-digest-refresh` message through the extension page bridge. The extension refreshes its local update-feed cache from the existing Apps Script endpoint, then requests the latest `digest` response. This is a read-only refresh: it does not start a collector job or write to Google Sheets.
 
-## Existing backend/source issue
-The live `Sources` sheet had a Fortnite row using the legacy Epic JSON endpoint with type `fortnite`. The committed Apps Script collector only dispatches `html` specially and otherwise parses the response as RSS/XML, which explains the recorded SAX parse error. The sheet row should use the current Fortnite news HTML source (`https://www.fortnite.com/news?lang=en-US`, type `html`, path prefix `/news/`). This source correction is tracked separately in the spreadsheet.
+The widget has a distinct refreshing state, disables its refresh button while work is in progress, allows up to 60 seconds for the request, and shows refresh errors without discarding cached content.
 
-## Deployment notes
-This commit updates the GitHub Pages source and extension package source only. The Apps Script web-app deployment is not changed here. Redeploy the extension by loading/reloading the updated `browser-extension` folder in the browser. The homepage will use the new refresh flow once the updated extension is loaded. The Apps Script endpoint must already be deployed with the `collect-now` action.
+## Upcoming assignments issue
 
-## Remaining validation
-The Apps Script project could not be inspected or deployed because the Google Apps Script Composio connection requires a one-time custom auth setup. The spreadsheet currently contains a static digest row and empty Tasks/Calendar tabs; collecting RSS updates does not synthesize an AI-written daily summary or populate personal tasks/events.
+The homepage's assignment widget intentionally filters Schoology tasks to hide items more than seven days overdue. The original Apps Script digest implementation read only the last 100 task rows, preserved sheet order, and returned the first eight active tasks. Older assignments could occupy all eight slots, so the homepage filtered every returned item and displayed an empty widget even though upcoming tasks existed later in the sheet.
+
+The corrected Apps Script `getDigest_()` now:
+
+- Reads up to 1,000 recent task rows.
+- Excludes completed and cancelled tasks.
+- Keeps tasks due within the last seven days or in the future, plus tasks without a due date.
+- Sorts tasks by due date, with undated tasks last.
+- Returns the first eight relevant tasks.
+
+The existing JSON response shape and API actions are preserved. No frontend change is required for this particular bug.
+
+## Deployment boundaries
+
+- The canonical Apps Script source is `google-apps-script/Code.gs`.
+- `apps-script/Code.gs` is the companion copy used in the original fix notes; keep it synchronized with the canonical source.
+- Pushing changes to `main` publishes the repository root through GitHub Pages. This includes the source and documentation files, but GitHub Pages does not deploy the code into Google's Apps Script service.
+- The Apps Script project must separately be saved and redeployed as a new web-app version from the user's Google account. Keep the existing spreadsheet ID, API key, and `/exec` URL.
+
+## Validation notes
+
+The live Google Sheet contained four open Schoology assignments when this issue was investigated. The old Apps Script source returned old September/October assignments first; the corrected repository source selects the upcoming tasks before the homepage's seven-day filter is applied.
