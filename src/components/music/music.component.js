@@ -63,6 +63,38 @@ class MusicControl extends Component {
       .hint { margin: 10px 0 0; color: ${CONFIG.palette.subtext0}; font-size: 10px; line-height: 1.45; }
       audio { display: none; }
       @media (max-width: 420px) { .player { padding: 14px; } .track { font-size: 18px; } }
+
+      /* Keep media controls functional while removing decorative gradients. */
+      .player {
+          border: 1px solid ${CONFIG.palette.surface1};
+          border-radius: 11px;
+          background: ${CONFIG.palette.base};
+          box-shadow: 0 14px 38px rgb(0 0 0 / 34%);
+          backdrop-filter: none;
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .heading-title, .card-label, .section-title { color: ${CONFIG.palette.subtext1}; letter-spacing: .03em; }
+      .now-playing-card {
+          border: 1px solid ${CONFIG.palette.surface1};
+          border-radius: 8px;
+          background: ${CONFIG.palette.mantle};
+          box-shadow: none;
+      }
+      .now-playing-card::after { display: none; }
+      .player button.play, .file-row button.primary {
+          border: 1px solid ${CONFIG.palette.blue};
+          border-radius: 7px;
+          background: ${CONFIG.palette.blue};
+          color: ${CONFIG.palette.crust};
+          box-shadow: none;
+      }
+      .source-row { border-radius: 7px !important; background: ${CONFIG.palette.mantle} !important; }
+      .source-row:hover, .source-row.selected {
+          border-color: ${CONFIG.palette.surface1} !important;
+          background: ${CONFIG.palette.surface0} !important;
+      }
+      .player button:hover:not(:disabled) { border-color: ${CONFIG.palette.blue}; background: ${CONFIG.palette.surface0}; }
+
     `;
   }
 
