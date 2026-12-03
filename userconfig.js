@@ -54,7 +54,7 @@ const default_configuration = {
         { name: "social", links: [
           { name: "TikTok", url: "https://www.tiktok.com", icon: "brand-tiktok", icon_color: palette.green },
           { name: "Discord", url: "https://discord.com/app", icon: "brand-discord", icon_color: palette.blue },
-          { name: "Instagram", url: "https://www.instagram.com", icon: "brand-instagram", icon_color: palette.mauve },
+          { name: "Instagram", url: "https://www.instagram.com", icon: "brand-instagram", icon_color: palette.subtext1 },
         ] },
         { name: "general workspace", links: [
           { name: "Gmail", url: "https://mail.google.com", icon: "brand-gmail", icon_color: palette.red },
@@ -76,7 +76,7 @@ const default_configuration = {
         { name: "gaming", links: [
           { name: "Xbox Cloud Gaming", url: "https://www.xbox.com/en-us/play", icon: "brand-xbox", icon_color: palette.green },
           { name: "Steam Store", url: "https://store.steampowered.com", icon: "brand-steam", icon_color: palette.blue },
-          { name: "Epic Games Store", url: "https://store.epicgames.com", icon: "brand-fortnite", icon_color: palette.mauve },
+          { name: "Epic Games Store", url: "https://store.epicgames.com", icon: "brand-fortnite", icon_color: palette.subtext1 },
           { name: "Poki", url: "https://poki.com", icon: "device-gamepad", icon_color: palette.yellow },
         ] },
         { name: "streaming", links: [
@@ -109,13 +109,13 @@ const default_configuration = {
           { name: "VEX Forum", url: "https://www.vexforum.com", icon: "messages", icon_color: palette.blue },
           { name: "VEXcode", url: "https://code.vex.com", icon: "code", icon_color: palette.green },
           { name: "RobotEvents", url: "https://www.robotevents.com", icon: "calendar-event", icon_color: palette.orange },
-          { name: "REC Foundation", url: "https://recf.org", icon: "building-store", icon_color: palette.mauve },
+          { name: "REC Foundation", url: "https://recf.org", icon: "building-store", icon_color: palette.subtext1 },
         ] },
         { name: "cybersecurity & learning", links: [
           { name: "TryHackMe", url: "https://tryhackme.com", icon: "shield-lock", icon_color: palette.red },
           { name: "picoCTF", url: "https://picoctf.org", icon: "flag-code", icon_color: palette.green },
           { name: "Cisco Skills for All", url: "https://skillsforall.com", icon: "network", icon_color: palette.blue },
-          { name: "OverTheWire", url: "https://overthewire.org/wargames", icon: "terminal-2", icon_color: palette.mauve },
+          { name: "OverTheWire", url: "https://overthewire.org/wargames", icon: "terminal-2", icon_color: palette.subtext1 },
           { name: "Wireshark", url: "https://www.wireshark.org", icon: "wifi", icon_color: palette.teal },
         ] },
       ],
