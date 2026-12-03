@@ -221,7 +221,7 @@ class DailyDigest extends Component {
       return da - db;
     }).slice(0, limit);
   }
-  getUpcomingAssignments(items, limit = 5) {
+  getUpcomingAssignments(items, limit = Number.MAX_SAFE_INTEGER) {
     const schoologyTasks = items.filter(item => String(item.source || "").toLowerCase().includes("schoology"));
     return this.getUpcomingTasks(schoologyTasks, limit);
   }
