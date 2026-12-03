@@ -387,6 +387,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case "browser-tools-open-dashboard":
         await chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html"), active: true });
         return { ok: true };
+      case "browser-tools-open-updates":
+        await chrome.tabs.create({ url: chrome.runtime.getURL("dashboard.html#update-center"), active: true });
+        return { ok: true };
       case "browser-tools-open-shortcut-settings":
         await chrome.tabs.create({ url: "chrome://extensions/shortcuts", active: true });
         return { ok: true };
