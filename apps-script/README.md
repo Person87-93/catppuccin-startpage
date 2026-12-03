@@ -6,15 +6,7 @@ This folder contains the read-only Google Apps Script backend source used by the
 
 The homepage digest previously read the newest 100 task rows, kept active tasks in sheet order, and returned the first eight. Historical overdue assignments could therefore occupy the entire response. The startpage then filtered those old assignments out, leaving the widget empty even when upcoming assignments existed later in the sheet.
 
-The updated `getDigest_()` now:
-
-1. Reads up to 1,000 recent task rows.
-2. Excludes completed and cancelled tasks.
-3. Keeps tasks due within the last seven days or in the future (plus undated tasks).
-4. Sorts by due date, with undated tasks last.
-5. Returns the first eight relevant tasks.
-
-The existing JSON response shape and API actions are preserved. Calendar, feed, project, and authorization behavior are unchanged.
+The updated `getDigest_()` returns the complete collected Tasks tab (excluding blank rows) without applying assignment filters or choosing a display limit. The homepage now owns all upcoming-assignment selection: it excludes completed, submitted, graded, cancelled, and past-due Schoology assignments, sorts the rest by deadline, and displays the next five across multiple days. Deadlines within three hours are highlighted with a relative countdown. The JSON response shape and API actions are preserved.
 
 ## Apply manually to the existing Apps Script project
 
