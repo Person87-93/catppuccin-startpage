@@ -33,7 +33,7 @@ class DailyDigest extends Component {
       ".empty { color:" + CONFIG.palette.subtext0 + "; font-size:12px; }",
       ".actions button { border:0; border-radius:6px; padding:6px 9px; background:" + CONFIG.palette.surface0 + "; }",
       "@media (max-width:900px) { .calendar-panel { top:62px; right:10px; width:min(620px,calc(100vw - 20px)); max-height:38vh; } .panel { top:calc(62px + 38vh + 12px); right:10px; width:min(370px,calc(100vw - 20px)); max-height:calc(62vh - 90px); } }",
-      "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:150px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .calendar-panel { top:58px; right:10px; max-height:38vh; } .panel { top:calc(58px + 38vh + 10px); right:10px; max-height:calc(62vh - 90px); } }"
+      "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:150px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .calendar-panel { top:58px; right:10px; max-height:38vh; } .panel { top:calc(58px + 38vh + 10px); right:10px; max-height:calc(62vh - 90px); } }",
       ":host { font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }",
       ".toggle, .calendar-toggle { padding:8px 11px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:7px; background:" + CONFIG.palette.base + "; box-shadow:0 4px 14px #0002; backdrop-filter:none; font-size:12px; }",
       ".toggle i, .calendar-toggle i { color:" + CONFIG.palette.subtext1 + "; }",
