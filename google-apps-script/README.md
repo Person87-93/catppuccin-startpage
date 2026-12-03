@@ -79,10 +79,14 @@ The homepage has an optional daily digest panel. It reads the Digest, Tasks, Cal
 - Calendar: id, title, startAt, endAt, location, url, source
 - Projects: id, project, update, source, url, updatedAt, priority
 
-Use ISO 8601 timestamps for date/time cells. Keep the latest digest as the last non-empty row in Digest; task, calendar, and project rows can be replaced on each digest refresh. The endpoint returns up to 100 rows from each structured tab, omits completed/cancelled tasks, and filters past calendar events when timestamps can be parsed.
+Use ISO 8601 timestamps for date/time cells. Keep the latest digest as the last non-empty row in Digest; task, calendar, and project rows can be replaced on each digest refresh. The digest endpoint reads up to 1,000 recent task rows, removes completed/cancelled tasks and tasks more than seven days overdue, sorts the remaining tasks by due date, and returns the first eight. It reads up to 100 calendar and project rows, filters past calendar events when timestamps can be parsed, and keeps the existing JSON response shape.
 
 ### Data flow
 
 ChatGPT gathers information from connected personal services and writes the results into the appropriate Google Sheets cells. That gathering step is separate from the extension and is intentionally not triggered by the homepage. The homepage only reads the latest snapshot. If a gathering session fails, the previous spreadsheet data and the browser's last cached snapshot remain available.
 
-After updating this Apps Script project, run setupUpdateCenter() once if the new tabs do not already exist, then deploy a new web-app version. Keep the same /exec URL and API key if the project properties already contain them. The digest GET action uses the same API-key check as the existing feed endpoint.
+After updating this Apps Script project, save the code and deploy a new web-app version. Keep the same /exec URL and API key if the project properties already contain them. The digest GET action uses the same API-key check as the existing feed endpoint.
+
+### Upcoming assignment selection fix
+
+The homepage filters Schoology tasks to hide items more than seven days overdue. The backend must therefore send upcoming tasks rather than simply taking the first eight active rows in sheet order. The current `Code.gs` reads up to 1,000 task rows, excludes completed and cancelled statuses, keeps tasks due within the last seven days or later (and undated tasks), sorts by due date with undated tasks last, and then returns eight. Keep this logic in sync with the deployed Apps Script project. The canonical repository copy is this folder's `Code.gs`.
