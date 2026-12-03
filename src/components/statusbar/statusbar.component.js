@@ -215,6 +215,43 @@ class Statusbar extends Component {
       .fastlink-icon {
         width: 70%;
       }
+
+      /* Compact, legible navigation and status controls. */
+      #tabs ul li:not(:last-child)::after { content: counter(tabs, decimal); }
+      #tabs ul li:not(:last-child) {
+          width: 36px;
+          color: ${CONFIG.palette.subtext1};
+          font: 600 12px/1 system-ui, sans-serif;
+          border-radius: 6px;
+      }
+      #tabs ul li:not(:last-child):hover { background: ${CONFIG.palette.surface0}; }
+      #tabs ul li:last-child {
+          width: 36px;
+          height: 2px;
+          background: ${CONFIG.palette.blue};
+      }
+      #tabs ul li[active]:not(:last-child) { color: ${CONFIG.palette.text}; }
+      #tabs ul li[active]:nth-child(1) ~ li:last-child,
+      #tabs ul li[active]:nth-child(2) ~ li:last-child,
+      #tabs ul li[active]:nth-child(3) ~ li:last-child,
+      #tabs ul li[active]:nth-child(4) ~ li:last-child,
+      #tabs ul li[active]:nth-child(5) ~ li:last-child { --flavour: ${CONFIG.palette.blue}; }
+      .widgets {
+          color: ${CONFIG.palette.subtext1};
+          font: 500 12px/1.2 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .widget { padding: 0 10px; }
+      .widget:hover { background: ${CONFIG.palette.surface0}; border-radius: 6px; }
+      .widget:not(:first-child)::before { background: ${CONFIG.palette.surface0}; }
+      .fastlink { background: transparent; border-radius: 6px; }
+      .fastlink:hover { background: ${CONFIG.palette.surface0}; filter: none; }
+      @media (max-width: 760px) {
+          .widgets { gap: 0; }
+          .widget { padding: 0 6px; }
+          .widget:first-child { padding-left: 8px; }
+          .widget:last-child { padding-right: 8px; }
+      }
+
     `;
   }
 
