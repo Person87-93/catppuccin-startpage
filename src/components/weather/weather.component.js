@@ -84,7 +84,8 @@ class Weather extends Component {
    */
   setDependencies() {
     this.location = CONFIG.temperature.location;
-    this.temperatureScale = CONFIG.temperature.scale;
+    const savedScale = localStorage.getItem("startpage-temperature-scale");
+    this.temperatureScale = savedScale === "C" || savedScale === "F" ? savedScale : CONFIG.temperature.scale;
     this.weatherForecast = new WeatherForecastClient(
       this.location,
       localStorage.getItem("openweatherApiKey"),
@@ -113,7 +114,8 @@ class Weather extends Component {
       }
 
       .weather-temperature {
-          font: 300 9pt 'Roboto', sans-serif;
+          cursor: pointer;
+          font: 500 12px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
           color: ${CONFIG.palette.text};
           white-space: nowrap;
           display: flex;
@@ -161,7 +163,7 @@ class Weather extends Component {
    */
   async template() {
     return `
-        <p class="+ weather-temperature">
+        <p class="+ weather-temperature" title="Click to switch between Fahrenheit and Celsius">
             <span class="weather-icon" class="+"><i class="material-icons weather-condition-icon sunny">wb_sunny</i></span>
             <span class="weather-temperature-location">${this.location}</span>
             <span class="weather-temperature-value">1</span>
@@ -193,6 +195,7 @@ class Weather extends Component {
   swapScale() {
     this.temperatureScale = this.temperatureScale === "C" ? "F" : "C";
 
+    localStorage.setItem("startpage-temperature-scale", this.temperatureScale);
     CONFIG.temperature = {
       ...CONFIG.temperature,
       scale: this.temperatureScale,
