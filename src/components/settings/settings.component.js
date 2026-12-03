@@ -155,6 +155,128 @@ class AppearanceSettings extends Component {
           .settings-nav { gap: 4px; }
       }
 
+      /* Settings: a compact workspace control panel, not a grid of decorative tiles. */
+      .settings-dialog { width: min(940px, calc(100vw - 32px)); max-height: 90vh; }
+      .panel {
+          grid-template-columns: 190px minmax(0, 1fr);
+          gap: 0 24px;
+          padding: 24px 26px;
+          border: 1px solid ${CONFIG.palette.surface1};
+          border-radius: 12px;
+          background: ${CONFIG.palette.base};
+          box-shadow: 0 18px 54px rgb(0 0 0 / 30%);
+          backdrop-filter: none;
+          font: 400 13px/1.45 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      .heading { margin-bottom: 18px; padding-bottom: 14px; }
+      .heading h2 { color: ${CONFIG.palette.text}; font: 650 21px/1.25 system-ui, sans-serif; }
+      .settings-nav {
+          grid-column: 1;
+          grid-row: 2;
+          gap: 2px;
+          padding: 0 12px 0 0;
+          border: 0;
+          border-right: 1px solid ${CONFIG.palette.surface0};
+          border-radius: 0;
+          background: transparent;
+          position: static;
+          max-height: min(68vh, 600px);
+      }
+      .category {
+          grid-template-columns: 22px 1fr;
+          min-height: 40px;
+          padding: 8px 9px;
+          border: 0;
+          border-radius: 5px;
+          color: ${CONFIG.palette.subtext1};
+      }
+      .category i { font-size: 17px; }
+      .category span { font: 550 12px/1.3 system-ui, sans-serif; }
+      .category small { display: none; }
+      .category:hover { color: ${CONFIG.palette.text}; background: ${CONFIG.palette.mantle}; }
+      .category.active {
+          color: ${CONFIG.palette.text};
+          border: 0;
+          background: ${CONFIG.palette.surface0};
+      }
+      .category.active i { color: ${CONFIG.palette.blue}; }
+      .settings-main { grid-column: 2; grid-row: 2; min-width: 0; }
+      .settings-page { gap: 8px 14px; }
+      .page-heading {
+          margin: 0 0 8px;
+          color: ${CONFIG.palette.text};
+          font: 650 17px/1.3 system-ui, sans-serif;
+      }
+      .page-heading span { color: ${CONFIG.palette.subtext0}; font: 550 9px system-ui, sans-serif; }
+      .section-title {
+          margin: 14px 0 2px;
+          padding: 0 0 7px;
+          border-bottom: 1px solid ${CONFIG.palette.surface0};
+          color: ${CONFIG.palette.subtext1};
+          font: 600 11px system-ui, sans-serif;
+          letter-spacing: .01em;
+          text-transform: none;
+      }
+      .section-title::before { content: none; }
+      .control {
+          margin: 0;
+          padding: 10px 0;
+          border: 0;
+          border-bottom: 1px solid ${CONFIG.palette.surface0};
+          border-radius: 0;
+          background: transparent;
+          transition: none;
+      }
+      .control:hover { border-color: ${CONFIG.palette.surface0}; background: transparent; transform: none; }
+      .control label { margin-bottom: 8px; font-weight: 550; }
+      .control input[type="range"] { accent-color: ${CONFIG.palette.blue}; }
+      .control input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 3px; background: ${CONFIG.palette.surface1}; }
+      .control output { color: ${CONFIG.palette.subtext1}; font: 550 11px system-ui, sans-serif; }
+      .control select, .element-hiding textarea { border-radius: 5px; }
+      .widget-switches { gap: 0 14px; }
+      .widget-switches label {
+          min-height: 38px;
+          padding: 0 4px;
+          border: 0;
+          border-bottom: 1px solid ${CONFIG.palette.surface0};
+          border-radius: 0;
+          background: transparent;
+          font-weight: 450;
+      }
+      .widget-switches label:hover { border-color: ${CONFIG.palette.surface0}; background: transparent; }
+      .widget-switches input { accent-color: ${CONFIG.palette.blue}; }
+      .website-settings, .element-hiding {
+          border: 0;
+          border-radius: 0;
+          background: transparent;
+          padding: 4px 0;
+      }
+      .website-settings > .control { border-bottom: 1px solid ${CONFIG.palette.surface0}; }
+      .website-grid { gap: 0 12px; }
+      .website-grid .control { margin: 0; }
+      .actions { margin-top: 12px; padding-top: 12px; }
+      .actions button { border-radius: 5px; font-weight: 550; }
+      .actions .done { border: 0; background: ${CONFIG.palette.blue}; color: ${CONFIG.palette.crust}; }
+      @media (max-width: 640px) {
+          .panel { grid-template-columns: 1fr; padding: 16px; }
+          .settings-nav {
+              grid-column: 1;
+              grid-row: auto;
+              flex-direction: row;
+              gap: 3px;
+              overflow-x: auto;
+              border: 0;
+              border-bottom: 1px solid ${CONFIG.palette.surface0};
+              padding: 0 0 8px;
+              margin-bottom: 14px;
+          }
+          .category { flex: 0 0 auto; min-width: 92px; min-height: 40px; }
+          .settings-main { grid-column: 1; grid-row: auto; }
+          .settings-page { grid-template-columns: 1fr; }
+          .settings-page > .control, .section-title, .widget-switches, .website-settings, .element-hiding, .actions, .panel > .help { grid-column: 1; }
+          .widget-switches { grid-template-columns: 1fr 1fr; }
+          .website-settings { grid-template-columns: 1fr; }
+      }
     `;
   }
 
