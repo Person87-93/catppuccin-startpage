@@ -5,21 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Element tools</title>
     <style>
-      :root { color-scheme: dark; font: 14px/1.45 system-ui, sans-serif; }
-      body { width: 320px; max-height: 560px; overflow: auto; margin: 0; padding: 16px; background: #1e1e2e; color: #cdd6f4; }
-      h1 { margin: 0 0 4px; font-size: 16px; }
-      h2 { margin: 18px 0 8px; color: #a6adc8; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-      p { margin: 0 0 12px; color: #a6adc8; }
-      button { padding: 9px 10px; border: 0; border-radius: 8px; background: #89b4fa; color: #1e1e2e; font: inherit; font-weight: 700; cursor: pointer; }
+      :root { color-scheme: dark; font: 13px/1.5 system-ui, sans-serif; background: #202833; color: #e6e9ef; }
+      * { box-sizing: border-box; }
+      body { width: 320px; max-height: 560px; overflow: auto; margin: 0; padding: 16px; background: #202833; color: #e6e9ef; }
+      h1 { margin: 0 0 5px; font-size: 16px; letter-spacing: -.02em; }
+      h2 { margin: 18px 0 8px; color: #bac4d1; font-size: 12px; font-weight: 650; }
+      p { margin: 0 0 12px; color: #a7b2c2; }
+      button { padding: 9px 10px; border: 1px solid #3a4554; border-radius: 7px; background: #293442; color: #e6e9ef; font: inherit; font-weight: 600; cursor: pointer; }
+      button:hover { border-color: #8aadf4; }
       .primary, .restore-all { width: 100%; }
-      .restore-all { margin-top: 8px; background: #f38ba8; }
+      .primary { background: #8aadf4; border-color: #8aadf4; color: #17202b; }
+      .restore-all { margin-top: 8px; }
       button:disabled { opacity: .55; cursor: default; }
-      #site { color: #cdd6f4; font-weight: 650; overflow-wrap: anywhere; }
-      #items { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
-      #items li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 9px; border: 1px solid #45475a; border-radius: 8px; background: #181825; }
-      .selector { overflow-wrap: anywhere; color: #cdd6f4; font: 12px/1.4 ui-monospace, monospace; }
-      .restore-one { background: #a6e3a1; white-space: nowrap; }
+      #site { color: #e6e9ef; font-weight: 600; overflow-wrap: anywhere; }
+      #items { display: grid; gap: 7px; padding: 0; margin: 0; list-style: none; }
+      #items li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 9px; border: 1px solid #3a4554; border-radius: 7px; background: #1c242e; }
+      .selector { overflow-wrap: anywhere; color: #c4cedb; font: 12px/1.4 ui-monospace, monospace; }
+      .restore-one { background: #293442; white-space: nowrap; }
       #status { min-height: 20px; margin: 12px 0 0; }
+      :focus-visible { outline: 2px solid #8aadf4; outline-offset: 2px; }
     </style>
   </head>
   <body>
