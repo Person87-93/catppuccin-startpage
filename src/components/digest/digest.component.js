@@ -34,6 +34,22 @@ class DailyDigest extends Component {
       ".actions button { border:0; border-radius:6px; padding:6px 9px; background:" + CONFIG.palette.surface0 + "; }",
       "@media (max-width:900px) { .calendar-panel { top:62px; right:10px; width:min(620px,calc(100vw - 20px)); max-height:38vh; } .panel { top:calc(62px + 38vh + 12px); right:10px; width:min(370px,calc(100vw - 20px)); max-height:calc(62vh - 90px); } }",
       "@media (max-width:520px) { :host { top:10px; right:10px; } .toggle { top:10px; right:150px; } .calendar-toggle { top:10px; right:10px; } .assignments-widget { top:58px; left:10px; bottom:auto; width:min(320px,calc(100vw - 20px)); max-height:30vh; } .calendar-panel { top:58px; right:10px; max-height:38vh; } .panel { top:calc(58px + 38vh + 10px); right:10px; max-height:calc(62vh - 90px); } }"
+      ":host { font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }",
+      ".toggle, .calendar-toggle { padding:8px 11px; border:1px solid " + CONFIG.palette.surface1 + "; border-radius:7px; background:" + CONFIG.palette.base + "; box-shadow:0 4px 14px #0002; backdrop-filter:none; font-size:12px; }",
+      ".toggle i, .calendar-toggle i { color:" + CONFIG.palette.subtext1 + "; }",
+      ".assignments-widget, .calendar-panel, .panel { border:1px solid " + CONFIG.palette.surface1 + "; border-radius:10px; background:" + CONFIG.palette.base + "; box-shadow:0 14px 36px #0004; backdrop-filter:none; }",
+      ".assignments-widget { padding:15px 17px; }",
+      ".assignments-widget h3 { font:650 13px/1.3 system-ui,sans-serif; }",
+      ".assignments-widget .more-assignments summary { color:" + CONFIG.palette.subtext1 + "; font-size:12px; }",
+      ".calendar-panel, .panel { padding:18px; }",
+      ".heading h2 { font:650 18px/1.25 system-ui,sans-serif; }",
+      "h3 { font:650 12px system-ui,sans-serif; letter-spacing:0; text-transform:none; }",
+      ".summary, .priority { border:1px solid " + CONFIG.palette.surface0 + "; border-left:0; border-radius:7px; background:" + CONFIG.palette.mantle + "; padding:11px 12px; }",
+      ".entry { padding:10px 0; border-bottom:1px solid " + CONFIG.palette.surface0 + "; }",
+      ".entry a { color:" + CONFIG.palette.blue + "; }",
+      ".actions button, .month-header button { border:1px solid " + CONFIG.palette.surface1 + "; border-radius:6px; background:" + CONFIG.palette.mantle + "; padding:7px 10px; }",
+      ".day-cell { border-radius:6px; background:" + CONFIG.palette.mantle + "; }",
+      ".day-cell.selected { outline:2px solid " + CONFIG.palette.blue + "; }",
     ].join("\n");
   }
   template() {
