@@ -9,7 +9,7 @@ class BrowserTools extends Component {
       :host { display: inline-flex; align-items: center; height: 100%; color: ${CONFIG.palette.text}; }
       .tools { display: inline-flex; align-items: center; height: 100%; }
       button { display: inline-flex; align-items: center; gap: 5px; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
-      button:hover { color: ${CONFIG.palette.lavender || CONFIG.palette.mauve}; }
+      button:hover { color: ${CONFIG.palette.blue}; }
       i { font-size: 17px; }
       .label { font-size: 12px; }
     `;
