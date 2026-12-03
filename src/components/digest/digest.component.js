@@ -202,7 +202,7 @@ class DailyDigest extends Component {
   parseAssignmentDue(value) {
     if (!value) return NaN;
     const raw = String(value).trim();
-    const dateOnly = raw.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    const dateOnly = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (dateOnly) return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 23, 59, 59, 999).getTime();
     return Date.parse(raw);
   }
@@ -253,7 +253,7 @@ class DailyDigest extends Component {
     items.forEach(item => {
       const row = document.createElement("div");
       row.className = "entry";
-      const title = item.url && /^https?:\\/\\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
+      const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
       if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled assignment";
       const detail = document.createElement("p");
