@@ -363,11 +363,12 @@ class Tabs extends Component {
           width: 100%;
           height: 100%;
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: minmax(0, 1fr);
           align-content: start;
           align-items: start;
-          gap: 38px 56px;
-          padding: 48px 58px 46px 132px;
+          gap: 24px;
+          overflow-y: auto;
+          padding: 42px 52px 42px 118px;
           background: transparent;
       }
       .categories .links li {
@@ -386,9 +387,10 @@ class Tabs extends Component {
           text-transform: none;
       }
       .categories .links-wrapper {
-          display: flex;
-          flex-direction: column;
-          gap: 2px;
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          align-items: start;
+          gap: 7px 18px;
       }
       .categories .link-info { display: block; min-width: 0; }
       .categories .link-info:not(:last-child) { margin-right: 0; }
@@ -460,12 +462,10 @@ class Tabs extends Component {
               min-height: 420px;
           }
           .categories .links {
-              grid-template-columns: 1fr;
               gap: 22px;
-              overflow-y: auto;
               padding: 30px 24px 30px 94px;
           }
-          .categories .links-wrapper { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .categories .links-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .categories ul::after { left: 18px; width: 48px; }
       }
       @media (max-width: 460px) {
