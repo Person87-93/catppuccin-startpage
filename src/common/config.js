@@ -5,7 +5,7 @@ class Config {
     temperature: {
       location: "London",
       // Temperature scale: C for Celsius, F for Fahrenheit
-      scale: "C",
+      scale: "F",
       // OpenWeatherMap API key, leave empty to disable the weather widget
       appId: "",
     },
