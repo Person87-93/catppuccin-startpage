@@ -10,7 +10,7 @@ The widget has a distinct refreshing state, disables its refresh button while wo
 
 The homepage now receives the full task list and performs all upcoming-assignment selection itself. This removes the backend/page disagreement caused by two separate filtering windows.
 
-The Apps Script endpoint returns all nonblank task records without filtering, sorting, or applying a display limit. The page uses the same collected Schoology records in both the upcoming widget and digest task list:
+The Apps Script endpoint returns all nonblank task records without filtering, sorting, or applying a display limit. The page applies status and due-date filtering client-side. The digest panel's task list shows the next active tasks across sources, while the small upcoming widget specifically shows Schoology assignments:
 
 - Excludes completed, submitted, graded, cancelled, and already-past assignments.
 - Sorts remaining assignments by their actual due date, with undated items last.
