@@ -96,7 +96,7 @@ class AppearanceSettings extends Component {
               <div class="control"><label for="transparency">Panel transparency <output data-value="transparency"></output></label><input id="transparency" type="range" min="55" max="100" value="100"></div>
           <div class="control"><label for="roundness">Corner roundness <output data-value="roundness"></output></label><input id="roundness" type="range" min="0" max="28" value="10"></div>
           <div class="control"><label for="blur">Background blur <output data-value="blur"></output></label><input id="blur" type="range" min="0" max="24" value="0"></div>
-              <div class="control"><label for="liquid-glass">Liquid Glass intensity <output data-value="liquid-glass"></output></label><input id="liquid-glass" type="range" min="0" max="100" value="0"><small class="help">Adjust subtle transparency and blur across the main panel.</small></div>
+              <div class="control"><label for="liquid-glass">Surface effects <output data-value="liquid-glass"></output></label><input id="liquid-glass" type="range" min="0" max="100" value="0"><small class="help">Adjust subtle transparency and blur across the main panel.</small></div>
           <div class="control"><label for="dim">Wallpaper dimming <output data-value="dim"></output></label><input id="dim" type="range" min="0" max="70" value="0"></div>
           <div class="control"><label for="panel-width">Panel width <output data-value="panel-width"></output></label><input id="panel-width" type="range" min="75" max="100" value="94"></div>
           <div class="control"><label for="text-scale">Link text size <output data-value="text-scale"></output></label><input id="text-scale" type="range" min="80" max="130" value="100"></div>
