@@ -124,9 +124,13 @@ class DailyDigest extends Component {
         this.calendarPanel.hidden = true;
         this.calendarToggle.setAttribute("aria-expanded", "false");
       });
+      this.hasCachedData = false;
       try {
         const cached = JSON.parse(localStorage.getItem(DailyDigest.cacheKey) || "null");
-        if (cached) this.renderData(cached, "cached");
+        if (cached) {
+          this.hasCachedData = true;
+          this.renderData(cached, "cached");
+        }
       } catch {}
       this.load();
     });
@@ -161,7 +165,8 @@ class DailyDigest extends Component {
       localStorage.setItem(DailyDigest.cacheKey, JSON.stringify(data));
       this.renderData(data, "live");
     } catch (error) {
-      this.status.textContent = "cached";
+      this.status.textContent = this.hasCachedData ? "cached" : "offline";
+      if (!this.hasCachedData) this.renderAssignmentsError(error.message);
       if (!this.body.children.length || this.body.querySelector(".empty")) {
         this.body.replaceChildren();
         const note = document.createElement("p");
@@ -256,6 +261,16 @@ class DailyDigest extends Component {
       return "due today at " + dueDate.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     }
     return "due " + this.formatEventDate(value);
+  }
+  renderAssignmentsError(message) {
+    if (!this.assignments) return;
+    this.assignments.replaceChildren();
+    const heading = document.createElement("h3");
+    heading.textContent = "upcoming assignments";
+    const note = document.createElement("p");
+    note.className = "empty";
+    note.textContent = "assignments unavailable. connect the companion extension and configure the Google Apps Script endpoint in Settings → Updates. " + message;
+    this.assignments.append(heading, note);
   }
   renderAssignments(items) {
     if (!this.assignments) return;
