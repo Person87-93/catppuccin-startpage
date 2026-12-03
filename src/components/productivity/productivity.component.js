@@ -44,6 +44,19 @@ class ProductivityTools extends Component {
       .status { min-height: 18px; margin: 10px 0 0; color: ${CONFIG.palette.subtext0}; font-size: 12px; }
       .help { margin: 0; color: ${CONFIG.palette.subtext0}; font-size: 12px; line-height: 1.5; }
       @media (max-width: 560px) { .workspace { grid-template-columns: 1fr; } textarea { min-height: 130px; } .panel { padding: 16px; } }
+
+      .tools-dialog {
+          border-color: ${CONFIG.palette.surface1};
+          border-radius: 10px;
+          box-shadow: 0 16px 44px #0005;
+      }
+      .tools-dialog::backdrop { backdrop-filter: none; }
+      .panel { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      h2, h3 { font-family: system-ui, sans-serif; font-weight: 650; }
+      button { border: 1px solid ${CONFIG.palette.surface1}; border-radius: 6px; }
+      button.primary { background: ${CONFIG.palette.blue}; border-color: ${CONFIG.palette.blue}; }
+      .task-row { border: 1px solid ${CONFIG.palette.surface0}; border-radius: 6px; }
+
     `;
   }
 
