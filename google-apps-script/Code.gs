@@ -105,12 +105,27 @@ function getDigest_() {
     ? digestSheet.getRange(digestSheet.getLastRow(), 1, 1, DIGEST_HEADERS.length).getDisplayValues()[0]
     : [];
 
-  const tasks = readDigestRows_(spreadsheet, "Tasks", TASK_HEADERS.length, 100)
+  // Include recent overdue items and future assignments, but do not let old
+  // historical rows crowd current work out of the eight-item homepage payload.
+  const taskCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const tasks = readDigestRows_(spreadsheet, "Tasks", TASK_HEADERS.length, 1000)
     .map(row => ({
       id: row[0], title: row[1], dueAt: row[2], priority: row[3],
       status: row[4], source: row[5], url: row[6], updatedAt: row[7]
     }))
-    .filter(item => item.title && !/^(done|complete|completed|cancelled|canceled)$/i.test(item.status || ""));
+    .filter(item => item.title && !/^(done|complete|completed|cancelled|canceled)$/i.test(item.status || ""))
+    .filter(item => {
+      const dueAt = Date.parse(item.dueAt);
+      return !Number.isFinite(dueAt) || dueAt >= taskCutoff;
+    })
+    .sort((a, b) => {
+      const aDue = Date.parse(a.dueAt);
+      const bDue = Date.parse(b.dueAt);
+      if (!Number.isFinite(aDue)) return Number.isFinite(bDue) ? 1 : 0;
+      if (!Number.isFinite(bDue)) return -1;
+      return aDue - bDue;
+    })
+    .slice(0, 8);
 
   const now = Date.now();
   const calendar = readDigestRows_(spreadsheet, "Calendar", CALENDAR_HEADERS.length, 100)
@@ -146,7 +161,7 @@ function getDigest_() {
       status: digestRow[7] || "empty",
       lastSuccessfulUpdate: digestRow[8] || ""
     },
-    tasks: tasks.slice(0, 8),
+    tasks,
     calendar,
     projects,
     updates: (feed.updates || []).slice(0, 100),
