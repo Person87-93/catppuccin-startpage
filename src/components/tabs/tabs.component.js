@@ -339,25 +339,24 @@ class Tabs extends Component {
           }
       }
 
-      /* Professional layout: a quiet canvas, clear hierarchy, and consistent rhythm. */
+      /* Personal workspace: quiet structure, useful links, no stack of decorative cards. */
       #panels {
-          width: min(1160px, calc(100vw - 64px));
-          height: min(70vh, 690px);
-          min-height: min(470px, 66vh);
+          width: min(1080px, calc(100vw - 56px));
+          height: min(68vh, 660px);
+          min-height: min(450px, 62vh);
           border: 1px solid ${CONFIG.palette.surface1};
-          border-radius: 16px;
+          border-radius: 12px;
           background: ${CONFIG.palette.base};
-          box-shadow: 0 18px 48px rgba(0, 0, 0, .18);
+          box-shadow: 0 12px 34px rgba(0, 0, 0, .14);
           backdrop-filter: none;
       }
-      .categories, .categories ul { border-radius: 16px; }
+      .categories, .categories ul { border-radius: 12px; }
       .categories ul {
-          background-color: ${CONFIG.palette.base};
+          background: ${CONFIG.palette.base};
           background-image: none !important;
           backdrop-filter: none;
-          transition: right .24s ease;
+          transition: right .22s ease;
       }
-      .categories ul .links { box-shadow: none; }
       .categories .links {
           left: 0;
           right: 0;
@@ -366,64 +365,66 @@ class Tabs extends Component {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           align-content: start;
-          gap: 34px 42px;
-          padding: 46px 54px 42px 132px;
+          align-items: start;
+          gap: 38px 56px;
+          padding: 48px 58px 46px 132px;
           background: transparent;
       }
       .categories .links li {
           min-width: 0;
           margin: 0;
-          padding: 0;
+          padding: 0 0 18px;
           box-shadow: none !important;
       }
       .categories .links li h1 {
-          margin: 0 0 14px;
+          margin: 0 0 12px;
+          padding-bottom: 9px;
+          border-bottom: 1px solid ${CONFIG.palette.surface0};
           color: ${CONFIG.palette.subtext1};
-          font: 650 12px/1.3 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-          letter-spacing: .025em;
+          font: 600 12px/1.4 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          letter-spacing: .01em;
           text-transform: none;
-          opacity: 1;
       }
       .categories .links-wrapper {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 8px;
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
       }
       .categories .link-info { display: block; min-width: 0; }
       .categories .link-info:not(:last-child) { margin-right: 0; }
       .categories ul .links a {
           display: flex;
+          align-items: center;
           width: 100%;
-          min-height: 44px;
-          gap: 10px;
-          padding: 9px 11px;
-          border: 1px solid ${CONFIG.palette.surface0};
-          border-radius: 8px;
-          background: ${CONFIG.palette.mantle};
+          min-height: 38px;
+          gap: 11px;
+          padding: 7px 9px;
+          border: 1px solid transparent;
+          border-radius: 6px;
+          background: transparent;
           box-shadow: none;
           backdrop-filter: none;
           color: ${CONFIG.palette.text};
-          font: 500 13px/1.35 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          font: 450 13px/1.35 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
           letter-spacing: 0;
-          transition: background .16s ease, border-color .16s ease, color .16s ease;
-          overflow: hidden;
+          transition: background .14s ease, color .14s ease;
       }
       .categories ul .links a:hover {
           transform: none;
-          border-color: ${CONFIG.palette.overlay1};
-          background: ${CONFIG.palette.surface0};
+          border-color: transparent;
+          background: ${CONFIG.palette.mantle};
           box-shadow: none;
           color: ${CONFIG.palette.text};
       }
       .categories ul .links a:focus-visible {
           outline: 2px solid ${CONFIG.palette.blue};
-          outline-offset: 2px;
+          outline-offset: 1px;
       }
       .categories .link-icon {
           flex: 0 0 18px;
           width: 18px;
           height: 18px;
-          font-size: 18px;
+          font-size: 17px;
           color: ${CONFIG.palette.subtext1} !important;
       }
       .categories .link-icon + .link-name { margin-left: 0; }
@@ -434,28 +435,29 @@ class Tabs extends Component {
           white-space: nowrap;
       }
       .categories ul::after {
-          left: 30px;
+          left: 32px;
           top: 50%;
           bottom: auto;
           transform: translateY(-50%);
-          width: 52px;
-          height: min(220px, 42vh);
-          padding: 12px 8px;
-          border: 1px solid ${CONFIG.palette.surface1};
-          border-radius: 8px;
+          width: 50px;
+          height: min(210px, 40vh);
+          padding: 12px 7px;
+          border: 0;
+          border-right: 1px solid ${CONFIG.palette.surface1};
+          border-radius: 0;
           box-shadow: none;
-          background: ${CONFIG.palette.mantle};
+          background: transparent;
           color: ${CONFIG.palette.subtext1};
-          font: 600 12px/1.3 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-          letter-spacing: .08em;
+          font: 600 11px/1.35 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          letter-spacing: .09em;
           backdrop-filter: none;
       }
       .ti { animation: none !important; }
       @media (max-width: 760px) {
           #panels {
               width: calc(100vw - 28px);
-              height: min(74vh, 720px);
-              min-height: 430px;
+              height: min(76vh, 720px);
+              min-height: 420px;
           }
           .categories .links {
               grid-template-columns: 1fr;
@@ -463,11 +465,11 @@ class Tabs extends Component {
               overflow-y: auto;
               padding: 30px 24px 30px 94px;
           }
-          .categories .links-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .categories .links-wrapper { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .categories ul::after { left: 18px; width: 48px; }
       }
       @media (max-width: 460px) {
-          #panels { width: calc(100vw - 18px); height: 76vh; min-height: 400px; }
+          #panels { width: calc(100vw - 18px); height: 76vh; min-height: 390px; }
           .categories .links { padding: 24px 14px 24px 78px; }
           .categories .links-wrapper { grid-template-columns: 1fr; }
           .categories ul::after { left: 12px; width: 42px; font-size: 10px; }
