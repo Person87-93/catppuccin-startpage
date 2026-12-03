@@ -79,7 +79,7 @@ The homepage has an optional daily digest panel. It reads the Digest, Tasks, Cal
 - Calendar: id, title, startAt, endAt, location, url, source
 - Projects: id, project, update, source, url, updatedAt, priority
 
-Use ISO 8601 timestamps for date/time cells. Keep the latest digest as the last non-empty row in Digest; task, calendar, and project rows can be replaced on each digest refresh. The digest endpoint reads up to 1,000 recent task rows, removes completed/cancelled tasks and tasks more than seven days overdue, sorts the remaining tasks by due date, and returns the first eight. It reads up to 100 calendar and project rows, filters past calendar events when timestamps can be parsed, and keeps the existing JSON response shape.
+Use ISO 8601 timestamps for date/time cells. Keep the latest digest as the last non-empty row in Digest; task, calendar, and project rows can be replaced on each digest refresh. The digest endpoint returns all nonblank task rows. The homepage selects the next five active Schoology assignments, excludes passed deadlines, sorts by due date, and highlights deadlines within three hours. It reads up to 100 calendar and project rows, filters past calendar events when timestamps can be parsed, and keeps the existing JSON response shape.
 
 ### Data flow
 
@@ -89,4 +89,4 @@ After updating this Apps Script project, save the code and deploy a new web-app 
 
 ### Upcoming assignment selection fix
 
-The homepage filters Schoology tasks to hide items more than seven days overdue. The backend must therefore send upcoming tasks rather than simply taking the first eight active rows in sheet order. The current `Code.gs` reads up to 1,000 task rows, excludes completed and cancelled statuses, keeps tasks due within the last seven days or later (and undated tasks), sorts by due date with undated tasks last, and then returns eight. Keep this logic in sync with the deployed Apps Script project. The canonical repository copy is this folder's `Code.gs`.
+The Apps Script endpoint returns the full task dataset and does not filter or select assignment rows. The homepage is the single source of selection logic: it displays the next five Schoology assignments that have not passed their deadlines, sorts them chronologically, and fills remaining slots with later assignments. Undated assignments are retained at the end. Deadlines within three hours receive an urgency label and countdown. The canonical repository copy is this folder's `Code.gs`.
