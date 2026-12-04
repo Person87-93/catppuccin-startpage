@@ -53,23 +53,23 @@ class DeveloperTools extends Component {
           </nav>
           <main class="content">
             <section class="tool" data-view="formatter">
-              <p class="intro">Format JSON or tidy the indentation of C++ code. This lightweight C++ formatter is a convenience tool, not a replacement for clang-format.</p>
+              <p class="intro">JSON formats, validates and minifies structured data. C++ tidies indentation and statement layout without changing program logic.</p>
               <div class="subnav"><button type="button" data-format="cpp" aria-pressed="true">C++</button><button type="button" data-format="json" aria-pressed="false">JSON</button></div>
               <div class="actions"><button type="button" data-action="format" class="primary">format</button><button type="button" data-action="validate">validate</button><button type="button" data-action="minify">minify JSON</button><button type="button" data-action="copy">copy</button><button type="button" data-action="clear">clear</button></div>
               <textarea class="editor" data-editor="formatter" spellcheck="false" aria-label="Code to format" placeholder="paste your C++ or JSON here..."></textarea>
               <p class="status" data-status="formatter" role="status">your code stays in this browser tab.</p>
             </section>
             <section class="tool" data-view="analyzer" hidden>
-              <p class="intro">Checks common C++ syntax mistakes and recognized VEX V5 API calls. It is a static checker, not a full compiler. Custom functions are allowed and unknown code is treated cautiously.</p>
+              <p class="intro">A lightweight code check, not a full compiler. It catches obvious punctuation mistakes and checks recognized VEX device calls against a small V5 API index. Custom functions are allowed; uncertain matches are warnings, not automatic errors.</p>
               <div class="actions"><button type="button" data-action="analyze" class="primary">check code</button><button type="button" data-action="copy-analyzer">copy code</button><button type="button" data-action="clear-analyzer">clear</button></div>
               <textarea class="editor" data-editor="analyzer" spellcheck="false" aria-label="VEX C++ code to check" placeholder="paste your VEX V5 C++ code here..."></textarea>
               <p class="status" data-status="analyzer" role="status">checks missing semicolons, unmatched delimiters and selected VEX API signatures.</p>
               <div class="results" data-results></div>
             </section>
             <section class="tool" data-view="api" hidden>
-              <p class="intro">Search the official VEX V5 C++ API. Function summaries and signatures are indexed here; open the official reference for the full documentation and examples.</p>
+              <p class="intro">Search VEX V5 C++ devices, classes and common project functions. Each result includes a plain-English purpose, example signatures and a link to the official documentation.</p>
               <label class="field">Search classes and functions<input type="search" data-api-search placeholder="try motor.temperature or inertial.heading"></label>
-              <div class="subnav"><button type="button" data-api-group="all" aria-pressed="true">all</button><button type="button" data-api-group="devices" aria-pressed="false">devices</button><button type="button" data-api-group="motion" aria-pressed="false">motion</button><button type="button" data-api-group="brain" aria-pressed="false">brain & controller</button></div>
+              <div class="subnav"><button type="button" data-api-group="all" aria-pressed="true">all</button><button type="button" data-api-group="devices" aria-pressed="false">devices</button><button type="button" data-api-group="motion" aria-pressed="false">motion</button><button type="button" data-api-group="brain" aria-pressed="false">brain & controller</button><button type="button" data-api-group="logic" aria-pressed="false">logic & timing</button><button type="button" data-api-group="competition" aria-pressed="false">competition</button></div>
               <div class="results" data-api-results></div>
               <p class="muted">Documentation source: <a href="https://api.vex.com/v5/home/cpp/index.html" target="_blank" rel="noopener noreferrer">official VEX V5 C++ API reference</a>.</p>
             </section>
@@ -160,69 +160,171 @@ class DeveloperTools extends Component {
   }
 
   analyzeCpp(source) {
-    const issues = [], lines = source.split("\n");
+    const issues = [];
     const add = (line, severity, title, detail) => issues.push({ line, severity, title, detail });
     const masked = source.split("");
     let state = "code", quote = "", escaped = false;
+
+    // Mask comments and string/character contents so punctuation inside them is ignored.
     for (let i = 0; i < source.length; i++) {
       const ch = source[i], next = source[i + 1];
-      if (state === "line") { if (ch === "\n") state = "code"; else masked[i] = " "; continue; }
-      if (state === "block") { if (ch === "*" && next === "/") { masked[i] = masked[i + 1] = " "; i++; state = "code"; } else if (ch !== "\n") masked[i] = " "; continue; }
-      if (state === "string" || state === "char") {
-        if (ch !== "\n") masked[i] = " ";
-        if (escaped) escaped = false; else if (ch === "\\") escaped = true; else if (ch === quote) state = "code";
+      if (state === "line") {
+        if (ch === "\n") state = "code";
+        else masked[i] = " ";
         continue;
       }
-      if (ch === "/" && next === "/") { masked[i] = masked[i + 1] = " "; i++; state = "line"; continue; }
-      if (ch === "/" && next === "*") { masked[i] = masked[i + 1] = " "; i++; state = "block"; continue; }
-      if (ch === '"' || ch === "'") { quote = ch; state = ch === '"' ? "string" : "char"; masked[i] = " "; }
+      if (state === "block") {
+        if (ch === "*" && next === "/") {
+          masked[i] = masked[i + 1] = " ";
+          i++;
+          state = "code";
+        } else if (ch !== "\n") masked[i] = " ";
+        continue;
+      }
+      if (state === "string" || state === "char") {
+        if (ch !== "\n") masked[i] = " ";
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === quote) state = "code";
+        continue;
+      }
+      if (ch === "/" && next === "/") {
+        masked[i] = masked[i + 1] = " ";
+        i++;
+        state = "line";
+        continue;
+      }
+      if (ch === "/" && next === "*") {
+        masked[i] = masked[i + 1] = " ";
+        i++;
+        state = "block";
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        quote = ch;
+        state = ch === '"' ? "string" : "char";
+        masked[i] = " ";
+      }
     }
+
     const clean = masked.join("");
-    const stack = [], pairs = { ")":"(", "]":"[", "}":"{" };
+    const pairs = { ")": "(", "]": "[", "}": "{" };
+    const stack = [];
     for (let i = 0; i < clean.length; i++) {
       const ch = clean[i];
-      if ("([{".includes(ch)) stack.push({ ch, index:i });
+      if ("([{".includes(ch)) stack.push({ ch, index: i });
       else if (pairs[ch]) {
         const open = stack.pop();
-        if (!open || open.ch !== pairs[ch]) add(clean.slice(0,i).split("\n").length, "error", "unmatched " + ch, "This closing delimiter does not have a matching opening delimiter.");
+        if (!open || open.ch !== pairs[ch]) {
+          add(clean.slice(0, i).split("\n").length, "error", "unmatched " + ch,
+            "This closing bracket does not have a matching opening bracket.");
+        }
       }
     }
-    stack.forEach(item => add(clean.slice(0,item.index).split("\n").length, "error", "missing closing " + ({ "(":")", "[":"]", "{":"}" }[item.ch]), "This opening delimiter is not closed."));
-    let inForHeader = false;
-    lines.forEach((raw, index) => {
-      const line = raw.trim(), codeLine = clean.split("\n")[index]?.trim() || "";
-      if (!codeLine || codeLine.startsWith("#") || codeLine.startsWith("//") || codeLine.endsWith("{") || codeLine === "}" || /^(if|else|for|while|switch|do|try|catch)\b/.test(codeLine) && !codeLine.includes(";")) return;
-      if (/^for\s*\(/.test(codeLine)) { inForHeader = !codeLine.includes(")"); return; }
-      if (inForHeader) { if (codeLine.includes(")")) inForHeader = false; return; }
-      if (/^(case\b.*|default)\s*:/.test(codeLine) || /^(public|private|protected)\s*:/.test(codeLine)) return;
-      if (/[;{}:]\s*$/.test(codeLine) || /^(\/\/|\/\*|\*|#)/.test(line) || /^(else|do)\b/.test(codeLine) || /\)\s*const\s*$/.test(codeLine)) return;
-      if (/^(return|break|continue|throw|using|typedef|static_assert)\b/.test(codeLine) || /\b(?:int|double|float|bool|char|long|short|auto|string|void|motor|motor_group|drivetrain|smartdrive|inertial|controller|brain)\b/.test(codeLine) || /\w+\s*\([^;{}]*\)\s*$/.test(codeLine)) {
-        add(index + 1, "error", "possible missing semicolon", "This statement appears to need a semicolon at the end.");
+    stack.forEach(item => add(clean.slice(0, item.index).split("\n").length, "error",
+      "missing closing " + ({ "(": ")", "[": "]", "{": "}" }[item.ch]),
+      "This opening bracket is not closed."));
+
+    const lines = clean.split("\n");
+    const originalLines = source.split("\n");
+    for (let index = 0; index < lines.length; index++) {
+      const codeLine = lines[index].trim();
+      if (!codeLine || codeLine.startsWith("#") || codeLine.startsWith("//") ||
+          codeLine.startsWith("/*") || codeLine === "{" || codeLine === "}" ||
+          /[;{}:]$/.test(codeLine) || /^(if|else|for|while|switch|do|try|catch)\b/.test(codeLine) ||
+          /^(case\b.*|default)\s*:/.test(codeLine) ||
+          /^(public|private|protected)\s*:/.test(codeLine) ||
+          /^(namespace|class|struct|enum)\b/.test(codeLine) ||
+          /^(else|do)\b/.test(codeLine) ||
+          /[,+\-*/%&|?:.=<>]\s*$/.test(codeLine) ||
+          /\\$/.test(codeLine)) continue;
+
+      // Do not treat a function declaration/header as a missing-semicolon statement.
+      const nextLine = lines.slice(index + 1).find(line => line.trim());
+      const looksLikeFunctionHeader =
+        /^(?:(?:static|inline|virtual|constexpr|void|bool|char|short|int|long|float|double|auto|[\w:<>*&]+)\s+)+[A-Za-z_]\w*\s*\([^;]*\)\s*(?:const)?$/.test(codeLine) &&
+        (!nextLine || nextLine.trim().startsWith("{"));
+      if (looksLikeFunctionHeader) continue;
+
+      // Only report high-confidence standalone statements. This deliberately avoids
+      // flagging ordinary prose, comments, multiline expressions and control headers.
+      const declaration = /^(?:(?:const|static|volatile)\s+)*(?:auto|bool|char|short|int|long|float|double|string|std::string|motor|motor_group|drivetrain|smartdrive|inertial|controller|brain|rotation|distance|timer|competition)\s+[*&]?\s*[A-Za-z_]\w*(?:\s*(?:=|\\(|\\[).*)?$/.test(codeLine);
+      const controlStatement = /^(return\b|break\b|continue\b|throw\b|using\s+namespace\b|typedef\b|static_assert\s*\()/;
+      const memberCall = /^[A-Za-z_]\w*(?:\s*->\s*|\s*\.\s*)[A-Za-z_]\w*\s*\(.*\)\s*(?:const)?$/.test(codeLine);
+      const plainCall = /^[A-Za-z_]\w*\s*\(.*\)\s*$/.test(codeLine);
+      if (declaration || controlStatement.test(codeLine) || memberCall || plainCall) {
+        add(index + 1, "error", "possible missing semicolon",
+          "This looks like a complete C++ statement but does not end with a semicolon.");
       }
-    });
-    const knownTypes = ["motor","motor_group","drivetrain","smartdrive","inertial","controller","brain","rotation","distance"];
+    }
+
     const knownMethods = {
-      motor: "spin spinFor spinToPosition stop setVelocity setStopping position rotation velocity current power torque efficiency temperature voltage direction isSpinning isDone setPosition setTimeout".split(" "),
-      motor_group: "spin spinFor stop setVelocity setStopping position rotation velocity current power torque efficiency temperature voltage isSpinning isDone".split(" "),
+      motor: "spin spinFor spinToPosition stop setPosition setVelocity setStopping setMaxTorque setTimeout position rotation velocity current power torque efficiency temperature voltage direction isSpinning isDone".split(" "),
+      motor_group: "spin spinFor spinToPosition stop setPosition setVelocity setStopping setMaxTorque setTimeout position rotation velocity current power torque efficiency temperature voltage isSpinning isDone".split(" "),
       drivetrain: "drive driveFor turn turnFor stop setDriveVelocity setTurnVelocity setStopping setTimeout isDone isMoving velocity current power torque efficiency temperature voltage".split(" "),
-      smartdrive: "drive driveFor turn turnFor turnToHeading turnToRotation setHeading setRotation calibrate stop setDriveVelocity setTurnVelocity setStopping setTimeout isDone isMoving heading rotation".split(" "),
-      inertial: "heading rotation setHeading setRotation calibrate resetHeading resetRotation isCalibrating".split(" "),
-      controller: "axis button screen rumble".split(" "),
-      brain: "screen timer battery".split(" ")
+      smartdrive: "drive driveFor turn turnFor turnToHeading turnToRotation setHeading setRotation calibrate isCalibrating stop setDriveVelocity setTurnVelocity setStopping setTimeout isDone isMoving heading rotation velocity current power torque efficiency temperature voltage".split(" "),
+      inertial: "heading rotation setHeading setRotation calibrate isCalibrating".split(" "),
+      controller: "axis button rumble".split(" "),
+      brain: "timer resetTimer setTimer programStop".split(" "),
+      timer: "clear time event".split(" "),
+      competition: "autonomous drivercontrol isEnabled isDriverControl isAutonomous isCompetitionSwitch isFieldControl".split(" "),
+      rotation: "position position(degrees) velocity setPosition resetPosition".split(" "),
+      distance: "objectDistance isObjectDetected".split(" ")
     };
-    const declarations = [...source.matchAll(/\b(motor_group|motor|drivetrain|smartdrive|inertial|controller|brain)\s+([A-Za-z_]\w*)\b/g)];
+
+    const declarations = [...clean.matchAll(/\b(motor_group|motor|drivetrain|smartdrive|inertial|controller|brain|timer|competition|rotation|distance)\s+([A-Za-z_]\w*)\b/g)];
+    const arities = {
+      motor: { spin: [1, 3], spinFor: [2, 3, 4, 5], spinToPosition: [2, 3, 4], stop: [0, 1], setVelocity: [2], setStopping: [1], temperature: [1] },
+      motor_group: { spin: [1, 3], spinFor: [2, 3, 4, 5], spinToPosition: [2, 3, 4], stop: [0, 1], setVelocity: [2], setStopping: [1], temperature: [1] },
+      drivetrain: { drive: [1, 3], driveFor: [3, 5, 6], turn: [1, 3], turnFor: [3, 5, 6], stop: [0, 1], setDriveVelocity: [2], setTurnVelocity: [2], setStopping: [1], setTimeout: [2], temperature: [1] },
+      smartdrive: { drive: [1, 3], driveFor: [3, 5, 6], turn: [1, 3], turnFor: [3, 5, 6], turnToHeading: [1, 2], turnToRotation: [1, 2], stop: [0, 1], setDriveVelocity: [2], setTurnVelocity: [2], setStopping: [1], setTimeout: [2] },
+      inertial: { heading: [0, 1], rotation: [0, 1], setHeading: [2], setRotation: [2], calibrate: [0] },
+      timer: { clear: [0], time: [0, 1] },
+      competition: { autonomous: [1], drivercontrol: [1], isEnabled: [0], isDriverControl: [0], isAutonomous: [0], isCompetitionSwitch: [0], isFieldControl: [0] },
+      distance: { objectDistance: [1], isObjectDetected: [0] }
+    };
+
+    const countArguments = (text, openIndex) => {
+      let depth = 0, commas = 0, hasValue = false;
+      for (let i = openIndex + 1; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === "(" || ch === "[" || ch === "{") depth++;
+        else if (ch === ")" || ch === "]" || ch === "}") {
+          if (ch === ")" && depth === 0) return hasValue ? commas + 1 : 0;
+          depth = Math.max(0, depth - 1);
+        } else if (ch === "," && depth === 0) commas++;
+        if (!/\s/.test(ch)) hasValue = true;
+      }
+      return null;
+    };
+
     declarations.forEach(match => {
-      const type = match[1], name = match[2], methodPattern = new RegExp("\\b" + name + "\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\\(", "g");
-      for (const call of source.matchAll(methodPattern)) {
-        if (knownMethods[type] && !knownMethods[type].includes(call[1])) {
-          const line = source.slice(0, call.index).split("\n").length;
-          add(line, "warning", "unknown " + type + " function: " + call[1], "This member is not in the local VEX V5 " + type + " function index. It may be a custom wrapper or a newer API function.");
+      const type = match[1], name = match[2];
+      const methodPattern = new RegExp("\\b" + name + "\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\\(", "g");
+      for (const call of clean.matchAll(methodPattern)) {
+        const method = call[1];
+        const line = clean.slice(0, call.index).split("\n").length;
+        if (knownMethods[type] && !knownMethods[type].includes(method)) {
+          add(line, "warning", "unfamiliar " + type + " function: " + method,
+            "This member is not in the small built-in VEX index. It may be a custom helper or a newer API function, so this is only a heads-up.");
+          continue;
+        }
+        const allowed = arities[type]?.[method];
+        if (allowed) {
+          const open = clean.indexOf("(", call.index);
+          const count = countArguments(clean, open);
+          if (count !== null && !allowed.includes(count)) {
+            add(line, "warning", method + "() may have the wrong number of arguments",
+              "The quick VEX signature index expects " + allowed.join(" or ") +
+              " argument(s), but this call appears to provide " + count +
+              ". Check the official API entry before changing it.");
+          }
         }
       }
     });
-    return issues.sort((a,b) => a.line - b.line);
-  }
 
+    return issues.sort((a, b) => a.line - b.line);
+  }
   renderAnalysis(source) {
     const results = this.shadow.querySelector("[data-results]");
     const status = this.shadow.querySelector('[data-status="analyzer"]');
@@ -239,20 +341,25 @@ class DeveloperTools extends Component {
   }
 
   buildApiIndex() {
-    const base = "https://api.vex.com/v5/home/cpp/";
+    const root = "https://api.vex.com/v5/home/cpp/";
     return [
-      ["motor","devices","Controls one V5 Smart Motor, including spinning, stopping, position and telemetry.","spin(directionType dir)","spin(directionType dir, double velocity, velocityUnits units)","https://api.vex.com/v5/home/cpp/Motors_and_MotorControllers/motor_and_motor_group.html"],
-      ["motor_group","devices","Controls multiple V5 motors together.","spin(directionType dir)","spin(directionType dir, double velocity, velocityUnits units)","https://api.vex.com/v5/home/cpp/Motors_and_MotorControllers/motor_and_motor_group.html"],
-      ["inertial","devices","Reads heading, continuous rotation and calibration state from the Inertial Sensor.","heading(rotationUnits units = degrees)","setHeading(double value, rotationUnits units)","https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Inertial_Sensor.html"],
-      ["drivetrain","motion","Controls a drivetrain built from left and right motors.","drive(directionType dir)","driveFor(directionType dir, double distance, distanceUnits units)","https://api.vex.com/v5/home/cpp/Drivetrain/index.html"],
-      ["smartdrive","motion","Drivetrain with sensor-based heading and rotation functions.","turnToHeading(double angle, rotationUnits units)","turnToRotation(double angle, rotationUnits units)","https://api.vex.com/v5/home/cpp/Drivetrain/smartdrive.html"],
-      ["controller","brain","Reads controller axes and buttons and provides screen/rumble functions.","axis(AxisType axis)","button(ButtonType button)","https://api.vex.com/v5/home/cpp/Controller/index.html"],
-      ["brain","brain","V5 Brain facilities including screen, timer and battery.","Screen.print(...)","Timer.time()","https://api.vex.com/v5/home/cpp/Brain/index.html"],
-      ["rotation","devices","Reads and sets rotation sensor position and velocity.","position(rotationUnits units)","setPosition(double value, rotationUnits units)","https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Rotation.html"],
-      ["distance","devices","Reads distance measurements from a V5 Distance Sensor.","objectDistance(distanceUnits units)","isObjectDetected()","https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Distance.html"]
-    ].map(([name,group,description,...rest]) => ({name,group,description,signatures:rest.slice(0,-1),url:rest[rest.length-1]}));
+      ["motor","devices","Controls one V5 Smart Motor, including spinning, stopping, position and telemetry.","spin(directionType dir)","spin(directionType dir, double velocity, velocityUnits units)",root + "Motors_and_MotorControllers/motor_and_motor_group.html"],
+      ["motor_group","devices","Controls multiple V5 motors together so they move in tandem.","spin(directionType dir)","spin(directionType dir, double velocity, velocityUnits units)",root + "Motors_and_MotorControllers/motor_and_motor_group.html"],
+      ["inertial","devices","Reads heading and rotation, and reports or resets sensor calibration.","heading(rotationUnits units)","setHeading(double value, rotationUnits units)",root + "Smart_Port_Devices/Inertial_Sensor.html"],
+      ["drivetrain","motion","Controls a drivetrain built from left and right motors. It handles distance and relative turns.","drive(directionType dir)","driveFor(directionType dir, double distance, distanceUnits units)",root + "Drivetrain/index.html"],
+      ["smartdrive","motion","Adds sensor-based heading and rotation turns to a drivetrain.","turnToHeading(double angle, rotationUnits units)","turnToRotation(double angle, rotationUnits units)",root + "Drivetrain/smartdrive.html"],
+      ["controller","brain","Reads controller axes and buttons and provides rumble and screen access.","axis(AxisType axis)","button(ButtonType button)",root + "Controller/index.html"],
+      ["brain","brain","Provides access to the V5 Brain screen, battery and built-in timer.","timer(timeUnits units)","resetTimer()",root + "Brain/index.html"],
+      ["rotation","devices","Reads and sets the position and velocity of a V5 Rotation Sensor.","position(rotationUnits units)","setPosition(double value, rotationUnits units)",root + "Smart_Port_Devices/Rotation.html"],
+      ["distance","devices","Reads distance measurements and detects nearby objects.","objectDistance(distanceUnits units)","isObjectDetected()",root + "Smart_Port_Devices/Distance.html"],
+      ["competition","competition","Connects your program to autonomous and driver-control competition callbacks.","autonomous(void (*callback)(void))","drivercontrol(void (*callback)(void))",root + "Competition.html"],
+      ["timer","logic","A custom timer independent of the Brain timer. Measure elapsed time and schedule callbacks.","clear()","time(timeUnits units) · event(callback, delayMs)",root + "Logic/Custom_timer.html"],
+      ["wait","logic","Pauses the program for a specified amount of time before continuing.","wait(double time, timeUnits units)", "msec · seconds",root + "Logic/Control.html"],
+      ["event","logic","Runs callback functions asynchronously so the main program can continue.","broadcast()","broadcastAndWait(int32_t timeout = 60000)",root + "Logic/Events.html"]
+    ].map(([name,group,description,...rest]) => ({
+      name, group, description, signatures: rest.slice(0,-1), url: rest[rest.length-1]
+    }));
   }
-
   renderApi() {
     const query = (this.shadow.querySelector("[data-api-search]").value || "").toLowerCase().trim();
     const list = this.shadow.querySelector("[data-api-results]"); list.replaceChildren();
