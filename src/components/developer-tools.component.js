@@ -299,7 +299,7 @@ class DeveloperTools extends Component {
 
     declarations.forEach(match => {
       const type = match[1], name = match[2];
-      const methodPattern = new RegExp("\\b" + name + "\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\(", "g");
+      const methodPattern = new RegExp("\\b" + name + "\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\\(", "g");
       for (const call of clean.matchAll(methodPattern)) {
         const method = call[1];
         const line = clean.slice(0, call.index).split("\n").length;
