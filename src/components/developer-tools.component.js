@@ -226,7 +226,6 @@ class DeveloperTools extends Component {
       "This opening bracket is not closed."));
 
     const lines = clean.split("\n");
-    const originalLines = source.split("\n");
     for (let index = 0; index < lines.length; index++) {
       const codeLine = lines[index].trim();
       if (!codeLine || codeLine.startsWith("#") || codeLine.startsWith("//") ||
@@ -248,7 +247,7 @@ class DeveloperTools extends Component {
 
       // Only report high-confidence standalone statements. This deliberately avoids
       // flagging ordinary prose, comments, multiline expressions and control headers.
-      const declaration = /^(?:(?:const|static|volatile)\s+)*(?:auto|bool|char|short|int|long|float|double|string|std::string|motor|motor_group|drivetrain|smartdrive|inertial|controller|brain|rotation|distance|timer|competition)\s+[*&]?\s*[A-Za-z_]\w*(?:\s*(?:=|\\(|\\[).*)?$/.test(codeLine);
+      const declaration = /^(?:(?:const|static|volatile)\s+)*(?:auto|bool|char|short|int|long|float|double|string|std::string|motor|motor_group|drivetrain|smartdrive|inertial|controller|brain|rotation|distance|timer|competition)\s+[*&]?\s*[A-Za-z_]\w*(?:\s*(?:=|\(|\[).*)?$/.test(codeLine);
       const controlStatement = /^(return\b|break\b|continue\b|throw\b|using\s+namespace\b|typedef\b|static_assert\s*\()/;
       const memberCall = /^[A-Za-z_]\w*(?:\s*->\s*|\s*\.\s*)[A-Za-z_]\w*\s*\(.*\)\s*(?:const)?$/.test(codeLine);
       const plainCall = /^[A-Za-z_]\w*\s*\(.*\)\s*$/.test(codeLine);
@@ -268,7 +267,7 @@ class DeveloperTools extends Component {
       brain: "timer resetTimer setTimer programStop".split(" "),
       timer: "clear time event".split(" "),
       competition: "autonomous drivercontrol isEnabled isDriverControl isAutonomous isCompetitionSwitch isFieldControl".split(" "),
-      rotation: "position position(degrees) velocity setPosition resetPosition".split(" "),
+      rotation: "position velocity setPosition resetPosition".split(" "),
       distance: "objectDistance isObjectDetected".split(" ")
     };
 
@@ -300,7 +299,7 @@ class DeveloperTools extends Component {
 
     declarations.forEach(match => {
       const type = match[1], name = match[2];
-      const methodPattern = new RegExp("\\b" + name + "\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\\(", "g");
+      const methodPattern = new RegExp("\\b" + name + "\\s*\\.\\s*([A-Za-z_]\\w*)\\s*\(", "g");
       for (const call of clean.matchAll(methodPattern)) {
         const method = call[1];
         const line = clean.slice(0, call.index).split("\n").length;
