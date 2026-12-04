@@ -275,6 +275,7 @@ class Statusbar extends Component {
                     <music-control class="+ widget"></music-control>
                     <productivity-tools class="+ widget"></productivity-tools>
                     <browser-tools class="+ widget"></browser-tools>
+                    <developer-tools class="+ widget"></developer-tools>
                     <appearance-settings class="+ widget"></appearance-settings>
                 </div>
             </cols>
