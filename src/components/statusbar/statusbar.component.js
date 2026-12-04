@@ -18,7 +18,7 @@ class Statusbar extends Component {
   constructor() {
     super();
 
-    this.setDependencies();
+    // Parent/sibling elements are not guaranteed to exist during construction.
   }
 
   /**
@@ -406,6 +406,7 @@ class Statusbar extends Component {
    */
   connectedCallback() {
     this.render().then(() => {
+      this.setDependencies();
       this.createTabs();
       this.setEvents();
       this.openLastVisitedTab();
