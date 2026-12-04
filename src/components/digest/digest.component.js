@@ -230,7 +230,7 @@ class DailyDigest extends Component {
   }
   getAssignmentUrl(item) {
     const value = item?.url || item?.assignmentUrl || item?.link || "";
-    return /^https?:\\/\\//i.test(String(value)) ? String(value) : "";
+    return /^https?:\/\//i.test(String(value)) ? String(value) : "";
   }
   getUpcomingTasks(items, limit = 8) {
     const now = Date.now();
@@ -292,8 +292,9 @@ class DailyDigest extends Component {
     const createRow = item => {
       const row = document.createElement("div");
       row.className = "entry";
-      const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
-      if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
+      const assignmentUrl = this.getAssignmentUrl(item);
+      const title = assignmentUrl ? document.createElement("a") : document.createElement("strong");
+      if (assignmentUrl) { title.href = assignmentUrl; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled assignment";
       const detail = document.createElement("p");
       const due = this.parseAssignmentDue(item.dueAt);
@@ -378,8 +379,9 @@ class DailyDigest extends Component {
     if (!events.length) { const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "nothing scheduled for this day."; selected.append(empty); }
     events.forEach(item => {
       const row = document.createElement("div"); row.className = "entry";
-      const title = item.url && /^https?:\/\//.test(item.url) ? document.createElement("a") : document.createElement("strong");
-      if (title.tagName === "A") { title.href = item.url; title.target = "_blank"; title.rel = "noopener noreferrer"; }
+      const eventUrl = item.assignment ? this.getAssignmentUrl(item) : (item.url || "");
+      const title = eventUrl && /^https?:\/\//i.test(eventUrl) ? document.createElement("a") : document.createElement("strong");
+      if (title.tagName === "A") { title.href = eventUrl; title.target = "_blank"; title.rel = "noopener noreferrer"; }
       title.textContent = item.title || "untitled event";
       const detail = document.createElement("p");
       detail.textContent = [item.startAt ? new Date(item.startAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "", item.endAt ? "until " + new Date(item.endAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "", item.location, item.source].filter(Boolean).join(" · ");
