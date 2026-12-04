@@ -16,7 +16,10 @@ class AppearanceSettings extends Component {
       .heading { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; margin:0 0 18px; padding:0 0 14px; border-bottom:1px solid ${CONFIG.palette.surface0}; }
       .heading h2 { margin:0; color:${CONFIG.palette.text}; font:650 21px/1.25 system-ui,sans-serif; letter-spacing:-.02em; }
       .heading button { border:0; background:transparent; color:${CONFIG.palette.subtext1}; cursor:pointer; }
-      .settings-nav { grid-column:1; grid-row:2; display:flex; flex-direction:column; gap:3px; align-self:start; max-height:68vh; overflow-y:auto; padding:0 12px 0 0; border:0; border-right:1px solid ${CONFIG.palette.surface0}; background:transparent; }
+      .settings-search { grid-column:1/-1; grid-row:2; display:grid; grid-template-columns:auto minmax(180px, 1fr); align-items:center; gap:12px; margin:0 0 14px; color:${CONFIG.palette.subtext1}; font:550 12px system-ui,sans-serif; }
+      .settings-search input { width:100%; box-sizing:border-box; padding:9px 11px; border:1px solid ${CONFIG.palette.surface1}; border-radius:6px; background:${CONFIG.palette.mantle}; color:${CONFIG.palette.text}; font:400 12px system-ui,sans-serif; }
+      .search-empty { padding:18px; border:1px dashed ${CONFIG.palette.surface1}; border-radius:7px; color:${CONFIG.palette.subtext1}; font-size:12px; }
+      .settings-nav { grid-column:1; grid-row:3; display:flex; flex-direction:column; gap:3px; align-self:start; max-height:68vh; overflow-y:auto; padding:0 12px 0 0; border:0; border-right:1px solid ${CONFIG.palette.surface0}; background:transparent; }
       .category { display:grid; grid-template-columns:22px 1fr; align-items:center; gap:0 8px; min-height:40px; padding:8px 9px; border:0; border-radius:5px; background:transparent; color:${CONFIG.palette.subtext1}; text-align:left; cursor:pointer; }
       .category i { grid-row:1/3; font-size:17px; color:inherit; }
       .category span { font:550 12px/1.3 system-ui,sans-serif; }
@@ -24,7 +27,8 @@ class AppearanceSettings extends Component {
       .category:hover { background:${CONFIG.palette.mantle}; color:${CONFIG.palette.text}; }
       .category.active { background:${CONFIG.palette.surface0}; color:${CONFIG.palette.text}; }
       .category.active i { color:${CONFIG.palette.blue}; }
-      .settings-main { grid-column:2; grid-row:2; min-width:0; }
+      .settings-main { grid-column:2; grid-row:3; min-width:0; }
+      .category[hidden] { display:none; }
       .settings-page { display:none; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:8px 14px; }
       .settings-page.active { display:grid; }
       .page-heading { grid-column:1/-1; display:flex; align-items:baseline; justify-content:space-between; margin:0 0 8px; color:${CONFIG.palette.text}; font:650 17px/1.3 system-ui,sans-serif; }
@@ -62,6 +66,7 @@ class AppearanceSettings extends Component {
       button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline:2px solid ${CONFIG.palette.blue}; outline-offset:2px; }
       @media(max-width:640px) {
         .panel { grid-template-columns:1fr; padding:16px; }
+        .settings-search { grid-column:1; grid-row:auto; grid-template-columns:1fr; gap:5px; margin-bottom:10px; }
         .settings-nav { grid-column:1; grid-row:auto; flex-direction:row; gap:3px; overflow-x:auto; border:0; border-bottom:1px solid ${CONFIG.palette.surface0}; padding:0 0 8px; margin-bottom:14px; }
         .category { flex:0 0 auto; min-width:92px; }
         .settings-main { grid-column:1; grid-row:auto; }
@@ -78,6 +83,7 @@ class AppearanceSettings extends Component {
       <dialog class="settings-dialog" aria-label="Appearance settings">
         <section class="panel">
           <div class="heading"><h2>Customize</h2><button type="button" class="close" aria-label="Close"><i class="material-icons">close</i></button></div>
+          <label class="settings-search"><span>Find a setting</span><input id="settings-search" type="search" placeholder="Search settings, e.g. widgets or updates"></label>
           <nav class="settings-nav" aria-label="Settings categories" role="tablist">
             <button type="button" class="category active" role="tab" aria-selected="true" data-category="appearance"><i class="material-icons">palette</i><span>Appearance</span><small>Theme & style</small></button>
             <button type="button" class="category" role="tab" aria-selected="false" data-category="widgets"><i class="material-icons">widgets</i><span>Widgets</span><small>Your status bar</small></button>
@@ -91,6 +97,7 @@ class AppearanceSettings extends Component {
             <button type="button" class="category" role="tab" aria-selected="false" data-category="diagnostics"><i class="material-icons">monitor_heart</i><span>Diagnostics</span><small>Browser health</small></button>
           </nav>
           <div class="settings-main">
+            <p class="search-empty" hidden>No settings match that search. Try another word or clear the search.</p>
             <section class="settings-page active" role="tabpanel" data-page="appearance">
               <h3 class="page-heading">Make it yours <span>APPEARANCE</span></h3>
               <div class="control"><label for="transparency">Panel transparency <output data-value="transparency"></output></label><input id="transparency" type="range" min="55" max="100" value="100"></div>
@@ -275,7 +282,9 @@ class AppearanceSettings extends Component {
     const toggle = this.shadow.querySelector(".settings-toggle");
     const categoryButtons = [...this.shadow.querySelectorAll(".category")];
     const settingsPages = [...this.shadow.querySelectorAll(".settings-page")];
+    let activeCategory = "appearance";
     const activateCategory = (category) => {
+      activeCategory = category;
       categoryButtons.forEach((button) => {
         const active = button.dataset.category === category;
         button.classList.toggle("active", active);
@@ -284,6 +293,30 @@ class AppearanceSettings extends Component {
       });
       settingsPages.forEach((page) => page.classList.toggle("active", page.dataset.page === category));
     };
+    const settingsSearch = this.shadow.querySelector("#settings-search");
+    const searchEmpty = this.shadow.querySelector(".search-empty");
+    settingsSearch.addEventListener("input", () => {
+      const query = settingsSearch.value.trim().toLowerCase();
+      if (!query) {
+        categoryButtons.forEach(button => { button.hidden = false; });
+        searchEmpty.hidden = true;
+        activateCategory(activeCategory);
+        return;
+      }
+      const matches = settingsPages.filter(page => {
+        const category = page.dataset.page;
+        const button = categoryButtons.find(item => item.dataset.category === category);
+        return (page.textContent + " " + (button?.textContent || "")).toLowerCase().includes(query);
+      });
+      const matchingCategories = new Set(matches.map(page => page.dataset.page));
+      categoryButtons.forEach(button => { button.hidden = !matchingCategories.has(button.dataset.category); });
+      searchEmpty.hidden = matches.length > 0;
+      if (matches.length) activateCategory(matches[0].dataset.page);
+      else {
+        categoryButtons.forEach(button => { button.classList.remove("active"); button.setAttribute("aria-selected", "false"); });
+        settingsPages.forEach(page => page.classList.remove("active"));
+      }
+    });
     categoryButtons.forEach((button, index) => {
       button.addEventListener("click", () => activateCategory(button.dataset.category));
       button.addEventListener("keydown", (event) => {
