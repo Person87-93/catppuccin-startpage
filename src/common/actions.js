@@ -6,7 +6,7 @@ class Actions {
    */
   static activate(componentName) {
     const component = RenderedComponents[componentName];
-    if (component) return component.activate();
+    if (component && typeof component.activate === "function") return component.activate();
 
     const quickLinks = {
       "open-gmail": "https://mail.google.com/",
