@@ -194,10 +194,10 @@ class DailyDigest extends Component {
     if (digest.projectHighlight) this.addBlock("project highlight", digest.projectHighlight, "summary");
     const upcomingTasks = this.getUpcomingAssignments(data.tasks || []);
     const taskList = this.getUpcomingTasks(data.tasks || []);
-    this.addList("tasks", taskList, item => item.title, item => [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · "));
+    this.addList("tasks", taskList, item => item.title, item => [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · "), item => item.url);
     this.addList("upcoming", data.calendar || [], item => item.title, item => [item.startAt, item.location].filter(Boolean).join(" · "));
     this.renderAssignments(upcomingTasks);
-    this.renderCalendar(data.calendar || []);
+    this.renderCalendar(data.calendar || [], data.tasks || []);
     this.addList("project updates", data.projects || [], item => item.project, item => item.update, item => item.url);
     this.addList("updates", data.updates || data.news || [], item => item.title, item => [item.category, item.source, item.summary].filter(Boolean).join(" · "), item => item.url);
     if (!this.body.children.length) {
@@ -320,8 +320,24 @@ class DailyDigest extends Component {
     const date = new Date(raw);
     return Number.isNaN(date.getTime()) ? "" : this.dateKey(date);
   }
-  renderCalendar(items) {
-    this.calendarEvents = items.filter(item => item.status !== "cancelled" && !String(item.source || "").toLowerCase().includes("cancelled"));
+  renderCalendar(items, tasks = []) {
+    const events = (items || []).filter(item => item.status !== "cancelled" && !String(item.source || "").toLowerCase().includes("cancelled"));
+    const byId = new Map(events.filter(item => item.id).map(item => [String(item.id), item]));
+    (tasks || []).forEach((task, index) => {
+      if (!task.title || !task.dueAt) return;
+      const key = task.id ? String(task.id) : "";
+      const existing = key ? byId.get(key) : null;
+      if (existing) {
+        existing.assignment = true;
+        if (!existing.url && task.url) existing.url = task.url;
+        existing.assignmentSource = task.source || "Schoology";
+        return;
+      }
+      const event = { id: key || "assignment-" + index + "-" + task.title, title: task.title, startAt: task.dueAt, url: task.url || "", source: task.source || "Schoology assignment", assignment: true, status: task.status || "" };
+      events.push(event);
+      if (key) byId.set(key, event);
+    });
+    this.calendarEvents = events;
     this.drawCalendar();
   }
   drawCalendar() {
