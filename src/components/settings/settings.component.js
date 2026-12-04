@@ -20,7 +20,7 @@ class AppearanceSettings extends Component {
       .category { display:grid; grid-template-columns:22px 1fr; align-items:center; gap:0 8px; min-height:40px; padding:8px 9px; border:0; border-radius:5px; background:transparent; color:${CONFIG.palette.subtext1}; text-align:left; cursor:pointer; }
       .category i { grid-row:1/3; font-size:17px; color:inherit; }
       .category span { font:550 12px/1.3 system-ui,sans-serif; }
-      .category small { display:none; }
+      .category small { grid-column:2; display:block; margin-top:2px; color:${CONFIG.palette.subtext0}; font:400 10px/1.3 system-ui,sans-serif; }
       .category:hover { background:${CONFIG.palette.mantle}; color:${CONFIG.palette.text}; }
       .category.active { background:${CONFIG.palette.surface0}; color:${CONFIG.palette.text}; }
       .category.active i { color:${CONFIG.palette.blue}; }
