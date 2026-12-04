@@ -15,6 +15,7 @@ const components = {
   "browser-tools": BrowserTools,
   "tabs-list": Tabs,
   "shortcut-tools": ShortcutTools,
+  "developer-tools": DeveloperTools,
 };
 
 Object.keys(components).forEach((componentName) => {
