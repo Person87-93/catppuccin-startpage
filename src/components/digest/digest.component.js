@@ -194,8 +194,8 @@ class DailyDigest extends Component {
     if (digest.projectHighlight) this.addBlock("project highlight", digest.projectHighlight, "summary");
     const upcomingTasks = this.getUpcomingAssignments(data.tasks || []);
     const taskList = this.getUpcomingTasks(data.tasks || []);
-    this.addList("tasks", taskList, item => item.title, item => [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · "), item => item.url);
-    this.addList("upcoming", data.calendar || [], item => item.title, item => [item.startAt, item.location].filter(Boolean).join(" · "));
+    this.addList("tasks", taskList, item => item.title, item => [this.assignmentDueLabel(item.dueAt), item.priority, item.status].filter(Boolean).join(" · "), item => this.getAssignmentUrl(item));
+    this.addList("upcoming", data.calendar || [], item => item.title, item => [item.startAt, item.location].filter(Boolean).join(" · "), item => item.url);
     this.renderAssignments(upcomingTasks);
     this.renderCalendar(data.calendar || [], data.tasks || []);
     this.addList("project updates", data.projects || [], item => item.project, item => item.update, item => item.url);
@@ -227,6 +227,10 @@ class DailyDigest extends Component {
     const dateOnly = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (dateOnly) return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 23, 59, 59, 999).getTime();
     return Date.parse(raw);
+  }
+  getAssignmentUrl(item) {
+    const value = item?.url || item?.assignmentUrl || item?.link || "";
+    return /^https?:\\/\\//i.test(String(value)) ? String(value) : "";
   }
   getUpcomingTasks(items, limit = 8) {
     const now = Date.now();
@@ -329,11 +333,12 @@ class DailyDigest extends Component {
       const existing = key ? byId.get(key) : null;
       if (existing) {
         existing.assignment = true;
-        if (!existing.url && task.url) existing.url = task.url;
+        const assignmentUrl = this.getAssignmentUrl(task);
+        if (assignmentUrl) existing.url = assignmentUrl;
         existing.assignmentSource = task.source || "Schoology";
         return;
       }
-      const event = { id: key || "assignment-" + index + "-" + task.title, title: task.title, startAt: task.dueAt, url: task.url || "", source: task.source || "Schoology assignment", assignment: true, status: task.status || "" };
+      const event = { id: key || "assignment-" + index + "-" + task.title, title: task.title, startAt: task.dueAt, url: this.getAssignmentUrl(task), source: task.source || "Schoology assignment", assignment: true, status: task.status || "" };
       events.push(event);
       if (key) byId.set(key, event);
     });
